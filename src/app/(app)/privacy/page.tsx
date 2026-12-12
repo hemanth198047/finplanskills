@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { PageHeader } from "@/ui/bits";
+import { requireCtx } from "@/server/context";
+
+export const metadata: Metadata = { title: "Privacy and trust" };
+
+export default async function Privacy() {
+  await requireCtx();
+  const Q = ({ q, children }: { q: string; children: React.ReactNode }) => (
+    <section className="card"><h2 className="mb-1 text-xl font-bold">{q}</h2><div className="space-y-2 text-ink-soft">{children}</div></section>
+  );
+  return (
+    <>
+      <PageHeader title="Privacy and trust" subtitle="What we store, who can see it, and what is and is not connected, in plain words." />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Q q="What do we store?">
+          <p>Your name and email, a scrambled version of your password, and what you enter: accounts, balances, transactions, categories and notes. We keep a short history of important actions, such as sign-ins and sharing changes, without any amounts or account details in it.</p>
+        </Q>
+        <Q q="Who can see my accounts?">
+          <p>Only you, unless you change an account&apos;s sharing. There are four choices: only me, totals only, selected people, or the whole household. The checks run on our server every time, not just in what the screen shows.</p>
+          <p>Being the household owner does not let anyone see someone else&apos;s private account.</p>
+        </Q>
+        <Q q="Is anything connected to my bank?">
+          <p><strong>Not yet.</strong> Today every balance and transaction is entered by you, and the app labels them that way. Secure bank connections will use official, consent-based providers. You will always sign in on your bank&apos;s or the provider&apos;s own page, and we will never ask for your online banking password, PIN, card security code or one-time password.</p>
+          <p>When connections arrive, each one will show what it reads, for how long, and a clear way to disconnect and delete.</p>
+        </Q>
+        <Q q="Do you sell or advertise with my data?">
+          <p>No. Your data is not sold, and it is not used to show you financial product ads.</p>
+        </Q>
+        <Q q="How accurate are the numbers?">
+          <p>They are only as complete as what has been recorded. Cash you did not write down will be missing, and a balance you entered last month may be out of date. Each screen says how recently a balance was confirmed, and totals leave out moves between your own accounts.</p>
+        </Q>
+        <Q q="Is this financial advice?">
+          <p>No. This is a planning and tracking tool. It is not a licensed financial adviser, and anything it suggests is optional, based only on the data you gave it. For big decisions, talk to a qualified professional.</p>
+        </Q>
+      </div>
+      <p className="mt-5 text-sm text-ink-soft">Export, backup and full account deletion are planned for a later release. Until then you can delete individual accounts, which permanently removes their transactions.</p>
+    </>
+  );
+}

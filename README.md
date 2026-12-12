@@ -1,2 +1,54 @@
-# finplanskills
-Financial Planning Skills
+# Hearth: a household money companion
+
+Track money, plan together and make steady progress as a household. Built for families, with per-account privacy, honest labelling of what is known versus estimated, and no bank scraping, ever.
+
+> **Status: Phase 1 of 9.** Everything is entered by hand today. **No bank connection is live.** Planning, provider research and the roadmap are in [`docs/`](docs/00-audit-and-plan.md).
+> Hearth is a planning and tracking tool, not a licensed financial adviser.
+
+## What works now (Phase 1)
+
+- Sign up / sign in (scrypt-hashed passwords, hashed server-side sessions, login throttling)
+- Household with members, roles (owner, adult, teen, child, dependent), copyable invite links, and managed profiles for children without a login
+- **Per-account visibility**: only me, totals only, selected people, whole household. Enforced on the server; the household owner cannot see someone's private account
+- Manual accounts (cash, bank, card, deposit, loan, investment, asset), balance confirmation, archive, permanent delete
+- Income, expenses, refunds, money lent/borrowed/repaid, own-account transfers (never counted as income or spending), duplicate warnings, categories, search and filters
+- Home screen answering: money in, money out, where it went, balances and how current they are, things worth reviewing
+- Day, week, month, quarter, half-year, year and custom periods in the household's time zone
+- A clearly labelled **fictional demo family**
+
+Not built yet (and not shown as if it were): bank connections, statement import, bills and reminders, budgets and forecasts, goals, debts and EMIs, reports, export and backup, net worth. See the roadmap in `docs/00-audit-and-plan.md`.
+
+## Run it
+
+Requires Node 22.13 or newer. No database server needed: data lives in a local SQLite file.
+
+```bash
+npm install
+cp .env.example .env.local     # optional for Phase 1
+npm run dev                    # http://localhost:3000
+```
+
+The database is created and migrated automatically on first use (`db/migrations/*.sql`). To migrate explicitly: `npm run db:migrate`.
+
+Production: `npm run build && npm start`.
+
+Checks: `npm run typecheck` and `npm test`.
+
+## Layout
+
+```
+src/domain/       pure, tested money logic (amounts in integer minor units, periods, visibility rules, cash flow)
+src/server/       auth, authorization, repositories, dashboard query
+src/app/          pages and server actions
+src/ui/           design system components
+db/migrations/    numbered SQL migrations
+docs/             plan, provider research
+tests/            Vitest
+```
+
+## Privacy and security notes
+
+- Money is stored as integers plus a currency code; no floating point for amounts.
+- Every read and write of accounts and transactions goes through one access-level function. Other households' data is unreachable.
+- Secrets live in environment variables only. Never commit `.env.local`.
+- `node:sqlite` is marked experimental by Node; it is used behind a thin layer so it can be swapped for PostgreSQL later.

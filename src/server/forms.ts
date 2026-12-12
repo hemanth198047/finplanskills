@@ -1,0 +1,30 @@
+import { NotFoundError, ForbiddenError } from "./accounts.ts";
+
+export const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+export interface FormState { error?: string; ok?: string; values?: Record<string, string>; link?: string; warning?: string }
+export const keep = (fd: FormData, keys: string[]): Record<string, string> => Object.fromEntries(keys.map((k) => [k, s(fd, k)]));
+
+/** Turn a thrown error into text safe to show. Unknown errors are logged without details and replaced by a generic message. */
+export function friendly(e: unknown): string {
+  if (e instanceof NotFoundError || e instanceof ForbiddenError) return e.message;
+  if (e instanceof Error && !(e as { code?: string }).code?.startsWith("ERR_SQLITE") && !/SQLITE|constraint/i.test(e.message)) return e.message;
+  console.error("Unexpected error", e instanceof Error ? e.name : "unknown");
+  return "Something went wrong and nothing was saved. Please try again.";
+}
+
+export const NOTICES: Record<string, { tone: "success" | "info" | "warn" | "error"; text: string }> = {
+  added: { tone: "success", text: "Saved. It now appears in your activity." },
+  updated: { tone: "success", text: "Changes saved." },
+  deleted: { tone: "success", text: "Deleted." },
+  sharing: { tone: "success", text: "Sharing updated. The change applies straight away." },
+  balance: { tone: "success", text: "Balance saved and marked as confirmed today." },
+  archived: { tone: "info", text: "Archived. It is hidden from lists and totals. You can restore it from Accounts." },
+  restored: { tone: "success", text: "Restored." },
+  invite_gone: { tone: "info", text: "Invitation cancelled. The link no longer works." },
+  member_added: { tone: "success", text: "Added to your household." },
+  member_removed: { tone: "info", text: "Removed from your household." },
+  role: { tone: "success", text: "Role updated." },
+  settings: { tone: "success", text: "Household settings saved." },
+  failed: { tone: "error", text: "That did not work. Nothing was changed. Please try again." },
+  forbidden: { tone: "error", text: "You do not have permission to do that." },
+};
