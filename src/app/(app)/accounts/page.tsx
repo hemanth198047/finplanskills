@@ -49,7 +49,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
     <>
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
       <PageHeader title="Accounts" subtitle="Bank accounts, wallets and cards. You choose who sees each one."
-        action={<Link href="/accounts/new" className="btn btn-primary"><Icon name="plus" size={20} />Add account</Link>} />
+        action={<span className="flex flex-wrap gap-2"><Link href="/import" className="btn btn-secondary">Import a statement</Link><Link href="/accounts/new" className="btn btn-primary"><Icon name="plus" size={20} />Add account</Link></span>} />
       {active.length === 0 ? (
         <EmptyState title="No accounts yet" icon="bank" action={<Link href="/accounts/new" className="btn btn-primary">Add your first account</Link>}>
           Start with the account you use most. You only need its name and today&apos;s balance.
@@ -66,7 +66,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
           )}
         </div>
       )}
-      <p className="mt-5 flex flex-wrap items-center gap-2 text-sm text-ink-soft"><ProvenanceBadge kind="user_entered" /> Bank connections are not available yet. Accounts are tracked by hand, and statement import is coming.</p>
+      <p className="mt-5 flex flex-wrap items-center gap-2 text-sm text-ink-soft"><ProvenanceBadge kind="user_entered" /> Bank connections are not available yet. Accounts are tracked by hand or from statement files you upload.</p>
       {archived.length > 0 && (
         <section className="card mt-5" aria-labelledby="arch">
           <h2 id="arch" className="mb-2 text-xl font-bold">Archived</h2>

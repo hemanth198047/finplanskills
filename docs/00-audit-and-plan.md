@@ -1,6 +1,6 @@
 # Household money app — audit, architecture and plan
 
-_Status: Phase 0 done; Phase 1 done (see README). Written 12 Dec 2026._
+_Status: Phase 0 done; Phase 1 done; Phase 2 (statement import) done (see README). Written 12 Dec 2026._
 
 ## 1. Project audit
 

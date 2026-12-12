@@ -25,6 +25,8 @@ export const NOTICES: Record<string, { tone: "success" | "info" | "warn" | "erro
   member_removed: { tone: "info", text: "Removed from your household." },
   role: { tone: "success", text: "Role updated." },
   settings: { tone: "success", text: "Household settings saved." },
+  mapped: { tone: "info", text: "Columns updated. Check the preview below." },
+  undone: { tone: "info", text: "Import undone. Those transactions were removed." },
   failed: { tone: "error", text: "That did not work. Nothing was changed. Please try again." },
   forbidden: { tone: "error", text: "You do not have permission to do that." },
 };

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { requireCtx } from "@/server/context";
 import { getAccount, listGrants, NotFoundError } from "@/server/accounts";
 import { listTransactions } from "@/server/transactions";
+import { recentImports } from "@/server/imports";
+import { undoImportAction } from "@/app/actions/imports";
 import { listMembers } from "@/server/households";
 import { NOTICES } from "@/server/forms";
 import { first, type SP } from "@/server/period";
@@ -60,7 +62,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
       {atLeast(a.level, "details") ? (
         <section className="card mb-5" aria-labelledby="tx">
           <div className="mb-2 flex items-center justify-between gap-3"><h2 id="tx" className="text-2xl font-bold">Recent transactions</h2>
-            {canEdit && <Link href={`/transactions/new?account=${a.id}`} className="btn btn-secondary btn-small">Add one</Link>}</div>
+            {canEdit && <span className="flex gap-2"><Link href={`/import?account=${a.id}`} className="btn btn-secondary btn-small">Import statement</Link><Link href={`/transactions/new?account=${a.id}`} className="btn btn-secondary btn-small">Add one</Link></span>}</div>
           {txs.length === 0 ? <p className="text-ink-soft">Nothing recorded for this account yet.</p> : (
             <ul className="divide-y divide-line">{txs.map((t) => (
               <li key={t.id}><Link href={`/transactions/${t.id}`} className="flex items-center justify-between gap-3 py-2.5 no-underline hover:bg-paper">
@@ -69,6 +71,13 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
           )}
         </section>
       ) : <Notice tone="info">The owner shares this account&apos;s balance in household totals only, so transactions are not shown to you.</Notice>}
+
+      {canEdit && recentImports(ctx, a.id).length > 0 && (
+        <section className="card mb-5" aria-labelledby="imps"><h2 id="imps" className="mb-2 text-2xl font-bold">Recent imports</h2>
+          <ul className="divide-y divide-line">{recentImports(ctx, a.id).map((i) => (
+            <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><span><span className="font-bold">{i.filename}</span> <span className="text-sm text-ink-soft">{i.status === "undone" ? "undone" : `${i.imported_count} added`}</span></span>
+              {i.status === "committed" && <form action={undoImportAction}><input type="hidden" name="id" value={i.id} /><button className="btn btn-quiet btn-small">Undo</button></form>}</li>))}</ul></section>
+      )}
 
       {isOwner && (
         <section className="card" aria-labelledby="manage">

@@ -16,7 +16,9 @@ Track money, plan together and make steady progress as a household. Built for fa
 - Day, week, month, quarter, half-year, year and custom periods in the household's time zone
 - A clearly labelled **fictional demo family**
 
-Not built yet (and not shown as if it were): bank connections, statement import, bills and reminders, budgets and forecasts, goals, debts and EMIs, reports, export and backup, net worth. See the roadmap in `docs/00-audit-and-plan.md`.
+**Statement import (Phase 2):** upload CSV, text or Excel (.xlsx) files. Columns are detected and shown for you to confirm, the mapping is remembered per account, a running-balance check validates it, duplicates are skipped on re-upload, and every import can be undone. Files are never stored. PDF and legacy .xls are not supported yet.
+
+Not built yet (and not shown as if it were): bank connections, bills and reminders, budgets and forecasts, goals, debts and EMIs, reports, export and backup, net worth. See the roadmap in `docs/00-audit-and-plan.md`.
 
 ## Run it
 
