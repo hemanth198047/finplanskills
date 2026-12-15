@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
 
   return (
     <>
-      <PageHeader title="Reports" subtitle={`${periodLabel(period, locale)}. Built from what you can see.`} action={<span className="flex flex-wrap gap-2 print:hidden"><Link href="/reports/library" className="btn btn-primary btn-small">All reports</Link><PrintButton /><a href={csv} className="btn btn-secondary btn-small" download>Download CSV</a></span>} />
+      <PageHeader title="Reports" subtitle={`${periodLabel(period, locale)}. Built from what you can see.`} action={<span className="flex flex-wrap gap-2 print:hidden"><Link href="/reports/ask" className="btn btn-primary btn-small">Ask Hearth</Link><Link href="/reports/library" className="btn btn-secondary btn-small">All reports</Link><PrintButton /><a href={csv} className="btn btn-secondary btn-small" download>Download CSV</a></span>} />
       <div className="print:hidden"><PeriodNav base="/reports" kind={kind} period={period} prev={prev} next={next} locale={locale} /></div>
       {r.mixedCurrency && <div className="mb-4"><Notice tone="info">Accounts in other currencies are left out, because we never add different currencies together.</Notice></div>}
 
