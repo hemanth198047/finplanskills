@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { requireCtx } from "@/server/context";
 import { askReport, setAiEnabled, testProvider, AiError, type AskOutcome } from "@/server/ai";
-import { saveProvider, removeProvider } from "@/server/ai-provider";
+import { saveProvider, removeProvider, setModel } from "@/server/ai-provider";
 import { s } from "@/server/forms";
 
 function isRedirect(e: unknown) { return typeof e === "object" && e !== null && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT"); }
@@ -29,3 +29,4 @@ export async function saveProviderAction(fd: FormData) {
 }
 export async function removeProviderAction() { const ctx = await requireCtx(); try { removeProvider(ctx); } catch (e) { failTo(e); } to("notice=ai_provider_removed"); }
 export async function testProviderAction() { const ctx = await requireCtx(); try { await testProvider(ctx); } catch (e) { failTo(e); } to("notice=ai_provider_ok"); }
+export async function setModelAction(fd: FormData) { const ctx = await requireCtx(); try { setModel(ctx, s(fd, "model")); } catch (e) { failTo(e); } to("notice=ai_model_saved"); }

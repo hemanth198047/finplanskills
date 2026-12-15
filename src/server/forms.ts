@@ -51,6 +51,7 @@ export const NOTICES: Record<string, { tone: "success" | "info" | "warn" | "erro
   ai_provider_saved: { tone: "success", text: "Saved. Use Test connection to check that it works." },
   ai_provider_removed: { tone: "info", text: "Provider key removed from Hearth." },
   ai_provider_ok: { tone: "success", text: "Connected. The provider answered." },
+  ai_model_saved: { tone: "success", text: "Model changed. Use Test connection to check it works." },
   rule_added: { tone: "success", text: "Rule saved. New entries that match will be filed automatically. Use Apply to file existing ones." },
   rule_deleted: { tone: "info", text: "Rule removed. Entries it already filed keep their category." },
   lang_saved: { tone: "success", text: "Language saved on this device. Hindi covers menus and main headings for now." },

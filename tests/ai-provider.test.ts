@@ -37,8 +37,10 @@ describe("AI provider settings", () => {
   });
   it("blank key on update keeps the saved key; changing provider works", () => {
     const ctx = household(); S.p.saveProvider(ctx, { provider: "anthropic", model: "", baseUrl: "", key: KEY });
-    S.p.saveProvider(ctx, { provider: "openai", model: "m1", baseUrl: "", key: "" });
-    expect(S.p.resolveConfig(ctx.household.id)).toMatchObject({ provider: "openai", model: "m1", key: KEY });
+    S.p.saveProvider(ctx, { provider: "anthropic", model: "m1", baseUrl: "", key: "" });
+    expect(S.p.resolveConfig(ctx.household.id)).toMatchObject({ provider: "anthropic", model: "m1", key: KEY });
+    // a saved key is never carried over to a different provider
+    expect(() => S.p.saveProvider(ctx, { provider: "openai", model: "m1", baseUrl: "", key: "" })).toThrow(/Paste/);
   });
   it("only adults; needs the server encryption key; validates fields", () => {
     const ctx = household(), kid = household(); S.db.db().prepare("UPDATE members SET role='child' WHERE id=?").run(kid.memberId);
@@ -62,9 +64,9 @@ describe("AI provider settings", () => {
     const [url, init] = spy.mock.calls[0] as [string, RequestInit]; const body = JSON.parse(String(init.body));
     expect(url).toBe("https://api.openai.com/v1/chat/completions"); expect((init.headers as any).authorization).toBe(`Bearer ${KEY}`);
     expect(body.model).toBe("m-1"); expect(body.messages[0].role).toBe("system"); expect(String(init.body)).not.toContain("SECRETVALUE"); expect(init.redirect).toBe("error");
-    S.p.saveProvider(ctx, { provider: "custom", model: "m-2", baseUrl: "https://llm.example.com/v1/chat/completions", key: "" });
+    S.p.saveProvider(ctx, { provider: "custom", model: "m-2", baseUrl: "https://llm.example.com/v1/chat/completions", key: KEY });
     await S.ai.testProvider(ctx); const [u2, i2] = spy.mock.calls[1] as [string, RequestInit]; expect(u2).toBe("https://llm.example.com/v1/chat/completions"); expect(JSON.parse(String(i2.body)).max_tokens).toBe(10);
-    S.p.saveProvider(ctx, { provider: "anthropic", model: "", baseUrl: "", key: "" });
+    S.p.saveProvider(ctx, { provider: "anthropic", model: "", baseUrl: "", key: KEY });
     spy.mockImplementationOnce(async () => ok({ content: [{ type: "text", text: "OK" }] })); await S.ai.testProvider(ctx);
     const [u3, i3] = spy.mock.calls[2] as [string, RequestInit]; expect(u3).toBe("https://api.anthropic.com/v1/messages"); expect((i3.headers as any)["x-api-key"]).toBe(KEY); expect(JSON.parse(String(i3.body)).system).toBeTruthy();
   });
@@ -86,5 +88,38 @@ describe("AI provider settings", () => {
     const ctx = household(); S.p.saveProvider(ctx, { provider: "anthropic", model: "", baseUrl: "", key: KEY });
     S.db.db().prepare("DELETE FROM households WHERE id=?").run(ctx.household.id);
     expect(S.db.db().prepare("SELECT COUNT(*) c FROM ai_provider WHERE household_id=?").get(ctx.household.id).c).toBe(0);
+  });
+  it("Ollama: no key needed; refused on a private address unless the server allows it; talks the Ollama format", async () => {
+    const ctx = household();
+    expect(() => S.p.saveProvider(ctx, { provider: "ollama", model: "llama3", baseUrl: "", key: "" })).toThrow(/not allowed to reach machines on a private network/);
+    expect(() => S.p.saveProvider(ctx, { provider: "ollama", model: "llama3", baseUrl: "http://192.168.1.20:11434", key: "" })).toThrow(/private network/);
+    expect(() => S.p.saveProvider(ctx, { provider: "ollama", model: "", baseUrl: "https://ollama.example.com", key: "" })).toThrow(/model name/);
+    S.p.saveProvider(ctx, { provider: "ollama", model: "llama3", baseUrl: "https://ollama.example.com/", key: "" });
+    expect(S.p.providerView(ctx.household.id)).toMatchObject({ provider: "ollama", baseUrl: "https://ollama.example.com", keyHint: "" });
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => ok({ message: { content: "OK" } }));
+    await S.ai.testProvider(ctx);
+    const [url, init] = spy.mock.calls[0] as [string, RequestInit], body = JSON.parse(String(init.body));
+    expect(url).toBe("https://ollama.example.com/api/chat"); expect(body).toMatchObject({ model: "llama3", stream: false }); expect((init.headers as any).authorization).toBeUndefined();
+    process.env.AI_ALLOW_PRIVATE_URLS = "1";
+    try { S.p.saveProvider(ctx, { provider: "ollama", model: "llama3", baseUrl: "", key: "" }); expect(S.p.providerView(ctx.household.id).baseUrl).toBe("http://localhost:11434"); }
+    finally { delete process.env.AI_ALLOW_PRIVATE_URLS; }
+  });
+  it("lists models for each provider, sorted, names only, and lets an adult choose one", async () => {
+    const ctx = household();
+    S.p.saveProvider(ctx, { provider: "ollama", model: "a", baseUrl: "https://ollama.example.com", key: "" });
+    let spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => ok({ models: [{ name: "qwen3:8b" }, { name: "llama3:latest" }, { name: "bad name" }, { name: "llama3:latest" }] }));
+    expect(await S.p.listModels(ctx)).toEqual(["llama3:latest", "qwen3:8b"]); expect(spy.mock.calls[0][0]).toBe("https://ollama.example.com/api/tags");
+    S.p.saveProvider(ctx, { provider: "openai", model: "m", baseUrl: "", key: KEY });
+    spy.mockImplementation(async () => ok({ data: [{ id: "z-model" }, { id: "a-model" }] }));
+    expect(await S.p.listModels(ctx)).toEqual(["a-model", "z-model"]); expect(spy.mock.calls.at(-1)![0]).toBe("https://api.openai.com/v1/models");
+    S.p.saveProvider(ctx, { provider: "custom", model: "m", baseUrl: "https://llm.example.com/v1/chat/completions", key: KEY });
+    await S.p.listModels(ctx); expect(spy.mock.calls.at(-1)![0]).toBe("https://llm.example.com/v1/models");
+    spy.mockImplementation(async () => new Response("no", { status: 401 })); await expect(S.p.listModels(ctx)).rejects.toThrow(/did not accept the key/);
+    S.p.setModel(ctx, "a-model"); expect(S.p.providerView(ctx.household.id).model).toBe("a-model");
+    expect(() => S.p.setModel(ctx, "bad model")).toThrow(/looks wrong/);
+    const kid = household(); S.db.db().prepare("UPDATE members SET role='child' WHERE id=?").run(kid.memberId);
+    const kc = S.ctx.contextForUser({ id: kid.userId, display_name: "U", email: "x" });
+    await expect(S.p.listModels(kc)).rejects.toThrow(/Only adults/); expect(() => S.p.setModel(kc, "x")).toThrow(/Only adults/);
+    void spy;
   });
 });
