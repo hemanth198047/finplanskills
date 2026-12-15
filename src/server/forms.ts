@@ -44,6 +44,8 @@ export const NOTICES: Record<string, { tone: "success" | "info" | "warn" | "erro
   transfer_linked: { tone: "success", text: "Linked as a transfer. It no longer counts as income or spending, and no balance changed." },
   transfer_unlinked: { tone: "info", text: "Unlinked. Both entries are back to ordinary money in and money out." },
   transfer_hidden: { tone: "info", text: "Hidden. We will not suggest that pair again." },
+  email_sent: { tone: "success", text: "We sent a confirmation link to your email address. Reminders start only after you open it and press Confirm." },
+  email_off: { tone: "info", text: "Reminder emails are off." },
   lang_saved: { tone: "success", text: "Language saved on this device. Hindi covers menus and main headings for now." },
   debt_added: { tone: "success", text: "Added." },
   debt_saved: { tone: "success", text: "Updated." },
