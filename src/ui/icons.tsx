@@ -1,4 +1,5 @@
 const P: Record<string, string> = {
+  calendar: "M5 6h14v14H5zM5 10.5h14M9 4v4M15 4v4",
   home: "M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10",
   list: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
   plus: "M12 5v14M5 12h14",

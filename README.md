@@ -20,7 +20,9 @@ Track money, plan together and make steady progress as a household. Built for fa
 
 **Connections (Phase 3):** the provider-independent layer is in place with a clearly labelled **simulated** sandbox provider only. You see and agree to a consent statement, choose a duration, and can stop at any time while keeping or deleting what was imported. Access keys are encrypted (AES-256-GCM, key from `TOKEN_ENCRYPTION_KEY`), never sent to the browser, and removed when you stop. Syncs are idempotent, keep your edits, replace pending items with posted ones, and show what the bank says next to what the app shows. Real providers (for example India's Account Aggregator) are listed as not available: they need a regulated partner and credentials this project does not have.
 
-Not built yet (and not shown as if it were): real bank connections, bills and reminders, budgets and forecasts, goals, debts and EMIs, reports, export and backup, net worth. See the roadmap in `docs/00-audit-and-plan.md`.
+**Bills (Phase 4):** add rent, EMIs, subscriptions and other recurring payments once. Due dates are worked out from the schedule (a bill due on the 31st falls on the last day of shorter months). Each due date shows as overdue, due today, due soon or upcoming, with a month calendar and a calendar file (`.ics`) with reminders for your phone. When a payment appears in your accounts we *suggest* the match and show why (same amount, close date, similar words), and nothing is linked until you confirm. You can also record the payment, mark it paid without a transaction, skip it, and undo. Bills can be private to you or shared with the household. Reminders appear inside the app only: email and phone notifications are not set up.
+
+Not built yet (and not shown as if it were): real bank connections, budgets and forecasts, goals, loan balances and payoff plans (EMI payments can already be tracked as bills), reports, export and backup, net worth. See the roadmap in `docs/00-audit-and-plan.md`.
 
 ## Run it
 

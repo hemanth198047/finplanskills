@@ -1,6 +1,6 @@
 # Household money app — audit, architecture and plan
 
-_Status: Phase 0 done; Phase 1 done; statement import done; connections layer (sandbox only) done (see README). Note: the roadmap table below lists the integration layer as phase 2 and import as phase 3. They were built in the opposite order because statement import is usable today. Written 12 Dec 2026._
+_Status: Phase 0 done; Phase 1 done; statement import done; connections layer (sandbox only) done; bills and reminders done (see README). Note: the roadmap table below lists the integration layer as phase 2 and import as phase 3. They were built in the opposite order because statement import is usable today. Written 12 Dec 2026._
 
 ## 1. Project audit
 

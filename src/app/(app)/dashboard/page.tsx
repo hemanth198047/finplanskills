@@ -6,6 +6,9 @@ import { resolvePeriod, first, type SP } from "@/server/period";
 import { NOTICES } from "@/server/forms";
 import { Money, Notice, ProvenanceBadge, EmptyState } from "@/ui/bits";
 import { listAccounts } from "@/server/accounts";
+import { dueSummary } from "@/server/bills";
+import { StatusPill } from "@/ui/bill-bits";
+import { formatDay } from "@/ui/format";
 import { Icon } from "@/ui/icons";
 import { InOutBars, CategoryBars, DailyColumns } from "@/ui/charts";
 import { PeriodNav } from "@/ui/period-nav";
@@ -24,6 +27,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const notice = NOTICES[first(sp.notice) ?? ""];
   const firstName = ctx.userName.split(" ")[0];
   const m = (minor: number, extra = {}) => <Money minor={minor} currency={currency} locale={locale} {...extra} />;
+  const due = dueSummary(ctx, 14);
   const hasSimulated = listAccounts(ctx).some((a) => a.simulated);
   const outDiff = d.flow.out_minor - d.prevFlow.out_minor;
 
@@ -51,8 +55,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           This adds up the balances you can see, as of the last time each was confirmed.
           {d.owed_on_cards_minor < 0 && <> Your cards show <strong className="tnum">{m(Math.abs(d.owed_on_cards_minor))}</strong> still to pay.</>}
         </p>
-        <p className="mt-3 text-sm text-white/75">
-          Bills and EMIs are not set up yet, so this is not yet reduced by upcoming payments. That arrives with the Bills feature.
+        <p className="mt-3 text-sm text-white/85">
+          {due.count === 0
+            ? "No bills are overdue or due in the next 14 days."
+            : <>Bills overdue or due in the next 14 days: <strong className="tnum">{m(due.totalMinor)}</strong>{due.hasEstimate ? " (some are estimates)" : ""}. After those, about <strong className="tnum">{m(d.liquid_minor - due.totalMinor)}</strong> would be left. Goals and a full forecast come later.</>}
         </p>
       </section>
 
@@ -125,13 +131,20 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </section>
 
         <section className="card lg:col-span-2" aria-labelledby="soon">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 id="soon" className="text-2xl font-bold">Bills, EMIs and goals</h2>
-              <p className="max-w-xl text-ink-soft">Upcoming bills, cash left after planned payments, and household goal progress are being built next. Until then they are not shown, rather than showing numbers we cannot stand behind.</p>
-            </div>
-            <span className="badge badge-estimate">Coming soon</span>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="soon" className="text-2xl font-bold">Coming up</h2>
+            <Link href="/bills" className="font-bold">All bills</Link>
           </div>
+          {due.next.length === 0 ? (
+            <p className="text-ink-soft">{due.count === 0 && ctx.role !== "child" ? <>Nothing is overdue or due in the next 14 days. <Link href="/bills/new" className="font-bold">Add a bill</Link> so it shows here.</> : "Nothing to show."}</p>
+          ) : (
+            <ul>{due.next.map((o) => (
+              <li key={`${o.bill.id}|${o.dueDate}`}><Link href={`/bills/${o.bill.id}/pay?due=${o.dueDate}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl p-3 no-underline hover:bg-paper">
+                <span><span className="block font-extrabold text-ink">{o.bill.name}</span><span className="text-sm text-ink-soft">{formatDay(o.dueDate, locale, { weekday: "short", day: "numeric", month: "short" })}{o.estimate ? " · estimate" : ""}</span></span>
+                <span className="flex items-center gap-3">{m(o.amountMinor, { className: "font-bold" })}<StatusPill status={o.status} /></span>
+              </Link></li>))}</ul>
+          )}
+          <p className="mt-2 text-sm text-ink-soft">Goals and a cash forecast are not built yet, so they are not shown.</p>
         </section>
 
         <section className="card lg:col-span-2" aria-labelledby="recent">
