@@ -30,12 +30,12 @@ export function exportData(ctx: Ctx) {
     members: listMembers(ctx).map((m) => ({ name: m.display_name, role: m.role })),
     categories: d.prepare("SELECT name, emoji, tier FROM categories WHERE household_id=?").all(ctx.household.id),
     accounts: detail.map((a) => ({ id: a.id, name: a.name, kind: a.kind, currency: a.currency, balanceMinor: a.balance_minor, balanceSource: a.source, simulated: !!a.simulated, archived: !!a.archived })),
-    transactions: txs.map((t) => ({ id: t.id, accountId: t.account_id, date: t.date, kind: t.kind, amountMinor: t.amount_minor, currency: t.currency, description: t.description, category: t.category_name, scope: t.scope, notes: t.notes, source: t.source, verification: t.verification })),
-    bills: listBills(ctx).map((b) => ({ name: b.name, kind: b.kind, amountMinor: b.amount_minor, frequency: b.frequency, startDate: b.start_date, direction: b.direction })),
+    transactions: txs.map((t) => ({ id: t.id, accountId: t.account_id, date: t.date, kind: t.kind, amountMinor: t.amount_minor, currency: t.currency, description: t.description, category: t.category_name, scope: t.scope, notes: t.notes, source: t.source, verification: t.verification, transferGroupId: t.transfer_group_id })),
+    bills: listBills(ctx).map((b) => ({ name: b.name, kind: b.kind, amountMinor: b.amount_minor, estimate: !!b.amount_is_estimate, frequency: b.frequency, startDate: b.start_date, endDate: b.end_date, remindDays: b.remind_days, direction: b.direction, active: !!b.active, notes: b.notes })),
     budgets: (d.prepare("SELECT c.name category, b.amount_minor amountMinor, b.rollover FROM budgets b JOIN categories c ON c.id=b.category_id WHERE b.household_id=?").all(ctx.household.id)),
-    goals: goals.map((g) => ({ name: g.name, kind: g.kind, savedMinor: g.saved_minor, targetMinor: g.target_minor, targetDate: g.target_date, visibility: g.visibility,
+    goals: goals.map((g) => ({ name: g.name, kind: g.kind, savedMinor: g.saved_minor, targetMinor: g.target_minor, targetDate: g.target_date, startDate: g.start_date, repeat: g.repeat, targetMonths: g.target_months, essentialsOverrideMinor: g.essentials_override_minor, archived: !!g.archived, notes: g.notes, visibility: g.visibility,
       contributions: d.prepare("SELECT date, amount_minor amountMinor, note FROM goal_contributions WHERE goal_id=? ORDER BY date").all(g.id) })),
-    debts: debts.map((x) => ({ name: x.name, kind: x.kind, lender: x.lender, balanceMinor: x.balance_minor, balanceAsOf: x.balance_as_of, yearlyRatePercent: x.rate_bp / 100, monthlyPaymentMinor: x.payment_minor,
+    debts: debts.map((x) => ({ name: x.name, kind: x.kind, lender: x.lender, balanceMinor: x.balance_minor, balanceAsOf: x.balance_as_of, yearlyRatePercent: x.rate_bp / 100, monthlyPaymentMinor: x.payment_minor, dueDay: x.due_day, archived: !!x.archived, notes: x.notes,
       balanceHistory: d.prepare("SELECT date, balance_minor balanceMinor FROM debt_balance_log WHERE debt_id=? ORDER BY date").all(x.id) })),
     reviewNotes: d.prepare("SELECT month, kind, body FROM review_notes WHERE household_id=? ORDER BY month, created_at").all(ctx.household.id),
   };
@@ -54,7 +54,7 @@ const ACTION_TEXT: Record<string, string> = {
   "import.committed": "A statement import was saved", "import.undone": "A statement import was undone",
   "connection.created": "A connection was set up", "connection.revoked": "A connection was stopped", "connection.synced": "A connection synced",
   "debt.created": "A loan or debt was added", "debt.balance": "A loan balance was updated", "goal.created": "A goal was added", "comment.added": "A comment was added",
-  "data.exported": "Data was downloaded", "account.self_deleted": "A person deleted their sign-in account",
+  "data.exported": "Data was downloaded", "data.restored": "A backup was restored", "account.self_deleted": "A person deleted their sign-in account",
 };
 /** What happened and when. Never what was in it. Only the owner sees the household's log. */
 export function activityLog(ctx: Ctx, limit = 100) {

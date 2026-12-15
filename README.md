@@ -34,7 +34,9 @@ Track money, plan together and make steady progress as a household. Built for fa
 
 **Lessons, languages and the installable app (Later phase):** *Learn* has six short family lessons (where money came from, needs and wants, saving for something, interest and EMIs, why prices rise, hype and bubbles). Each has a family activity and, for the history, book and article references to check yourself. Treat them as general education, and verify the references before relying on them. *Language* can be switched to English or Hindi in Your data. Hindi is a first draft that covers menus, main headings and the lesson list; lesson text and other pages stay in English, and a native speaker should review it. Hearth can be added to a phone's home screen. *Quick add* (`/quick`) works without a connection: entries wait on the device and are sent when you are back online. Each carries a random reference so syncing twice never creates a duplicate, and the server re-checks every entry as if typed in the app (edit access, valid amount and date). The service worker caches only the Quick add page and an offline notice, never `/api` or signed-in pages, and signing out clears the stored account names.
 
-Not built yet (and not shown as if it were): real bank connections, one-click restore from a backup, email and phone notifications, PDF statement reading. See the roadmap in `docs/00-audit-and-plan.md`.
+**Restore from a backup:** *Your data, Restore a backup* reads a Hearth JSON download, shows a preview of what it holds, and rebuilds accounts (with balances), transactions (own-account transfers stay paired), categories, bills, budgets, goals, loans and review notes. It only works in an empty household so nothing is doubled, it is all or nothing, sample accounts are left out, and everything restored starts private to the person restoring. Comments, bill payment history, sharing choices and connections are not in a backup.
+
+Not built yet (and not shown as if it were): real bank connections, email and phone notifications, PDF statement reading. See the roadmap in `docs/00-audit-and-plan.md`.
 
 ## Run it
 

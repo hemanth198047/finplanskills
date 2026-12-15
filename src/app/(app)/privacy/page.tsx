@@ -37,7 +37,7 @@ export default async function Privacy() {
           <p>No. This is a planning and tracking tool. It is not a licensed financial adviser, and anything it suggests is optional, based only on the data you gave it. For big decisions, talk to a qualified professional.</p>
         </Q>
       </div>
-      <p className="mt-5 text-sm text-ink-soft">You can download your data, delete individual accounts, or delete your whole account or household from Your data. One-click restore from a backup is not built yet.</p>
+      <p className="mt-5 text-sm text-ink-soft">You can download your data, delete individual accounts, or delete your whole account or household from Your data. You can restore a backup into an empty household from Your data.</p>
     </>
   );
 }

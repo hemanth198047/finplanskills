@@ -40,6 +40,7 @@ export const NOTICES: Record<string, { tone: "success" | "info" | "warn" | "erro
   bill_skipped: { tone: "info", text: "Skipped this one." },
   bill_reopened: { tone: "info", text: "Re-opened. Any payment you recorded is still in your activity." },
   budgets_saved: { tone: "success", text: "Budgets saved." },
+  backup_restored: { tone: "success", text: "Backup restored. Everything starts private to you. Open each account to share it again." },
   lang_saved: { tone: "success", text: "Language saved on this device. Hindi covers menus and main headings for now." },
   debt_added: { tone: "success", text: "Added." },
   debt_saved: { tone: "success", text: "Updated." },

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { requireCtx } from "@/server/context";
 import { activityLog, DataError } from "@/server/data";
@@ -30,6 +31,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <select id="lang" name="lang" className="input !w-auto" defaultValue={lang}>{LANGS.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
           <button className="btn btn-secondary">{t(lang, "lang.save")}</button>
         </form></section>
+      <section className="card mb-5" aria-labelledby="rs"><h2 id="rs" className="mb-1 text-xl font-bold">Restore a backup</h2>
+        <p className="mb-3 text-ink-soft">Rebuild an empty household from a file you downloaded here.</p>
+        <Link href="/restore" className="btn btn-secondary">Restore from a file</Link></section>
       <section className="card" aria-labelledby="dl"><h2 id="dl" className="mb-2 text-xl font-bold">Download a copy</h2>
         <p className="mb-3 text-ink-soft">Contains what you can see: your accounts, transactions, bills, budgets, goals, loans and review notes. Accounts shared with you as totals only, and anything private to someone else, are left out. Passwords and access keys are never included.</p>
         <div className="flex flex-wrap gap-3"><a href="/settings/export.json" className="btn btn-primary" download>Everything (JSON)</a><a href="/settings/transactions.csv" className="btn btn-secondary" download>Transactions (CSV, opens in Excel)</a></div>
