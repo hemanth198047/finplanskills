@@ -121,7 +121,7 @@ Sources are linked in `docs/01-provider-research.md`. Summary:
 | **7** | Debts / EMIs, payoff comparisons (avalanche vs snowball) with stated assumptions (**done**) |
 | **8** | Comments, monthly household review, explainable suggestions with evidence and dismissal (**done**) |
 | **9** | Reports, alerts, export/backup/account deletion, net worth and independence scenarios (ranges, never one date) (**done**) |
-| **Later** | Lessons and family activities (with cited historical sources), i18n catalogs, PWA offline entry |
+| **Later** | Lessons and family activities (with cited historical sources), i18n catalogs, PWA offline entry (**done**: six lessons, English and a first-draft Hindi catalog, installable app with offline Quick add that syncs without duplicates) |
 
 ## 7. External dependencies (what is truly required)
 

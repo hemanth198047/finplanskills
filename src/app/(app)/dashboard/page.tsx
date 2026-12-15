@@ -13,6 +13,8 @@ import { listGoals } from "@/server/goals";
 import { debtSummary } from "@/server/debts";
 import { suggestionsFor } from "@/server/suggestions";
 import { alertsFor } from "@/server/alerts";
+import { getLang } from "@/server/lang";
+import { t } from "@/i18n";
 import { Bar, PACE } from "@/ui/goal-bits";
 import { StatusPill } from "@/ui/bill-bits";
 import { formatDay } from "@/ui/format";
@@ -27,6 +29,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<SP> }) {
   const ctx = await requireCtx();
+  const lang = await getLang();
   const sp = await searchParams;
   const { kind, period, prev, next } = resolvePeriod(sp, ctx.household.time_zone);
   const d = buildDashboard(ctx, period, prev);
@@ -169,7 +172,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         <section className="card lg:col-span-2" aria-labelledby="soon">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="soon" className="text-2xl font-bold">Coming up</h2>
+            <h2 id="soon" className="text-2xl font-bold">{t(lang, "home.comingUp")}</h2>
             <Link href="/bills" className="font-bold">All bills</Link>
           </div>
           {due.next.length === 0 ? (
@@ -185,7 +188,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         <section className="card lg:col-span-2" aria-labelledby="goals-h">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="goals-h" className="text-2xl font-bold">Goals</h2>
+            <h2 id="goals-h" className="text-2xl font-bold">{t(lang, "home.goals")}</h2>
             <Link href="/goals" className="font-bold">{goals.length ? "All goals" : "Add a goal"}</Link>
           </div>
           {goals.length === 0 ? <p className="text-ink-soft">Saving for something? Add a goal and we will work out what to set aside each month.</p> : (
@@ -205,7 +208,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {alerts.some((a) => a.level === "attention") && (
           <section className="card lg:col-span-2" aria-labelledby="alerts-h">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="alerts-h" className="text-2xl font-bold">Needs attention</h2>
+              <h2 id="alerts-h" className="text-2xl font-bold">{t(lang, "home.attention")}</h2>
               <Link href="/alerts" className="font-bold">All alerts ({alerts.length})</Link>
             </div>
             <ul className="space-y-1">{alerts.filter((a) => a.level === "attention").slice(0, 3).map((a) => <li key={a.key}><Link href={a.href} className="flex items-start gap-2 rounded-2xl p-2 no-underline hover:bg-paper"><span className="text-coral-deep"><Icon name="alert" size={20} /></span><span><span className="block font-extrabold text-ink">{a.title}</span><span className="text-sm text-ink-soft">{a.detail}</span></span></Link></li>)}</ul>
@@ -215,7 +218,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {ideas.length > 0 && (
           <section className="card lg:col-span-2" aria-labelledby="ideas-h">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="ideas-h" className="text-2xl font-bold">Worth a look</h2>
+              <h2 id="ideas-h" className="text-2xl font-bold">{t(lang, "home.worthLook")}</h2>
               <Link href="/suggestions" className="font-bold">All ideas</Link>
             </div>
             <ul className="space-y-2">{ideas.map((i) => <li key={i.key}><Link href="/suggestions" className="block rounded-2xl p-2 no-underline hover:bg-paper"><span className="font-extrabold text-ink">{i.title}</span><span className="block text-sm text-ink-soft">{i.evidence[0]}</span></Link></li>)}</ul>
@@ -225,7 +228,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {debts.count > 0 && (
           <section className="card lg:col-span-2" aria-labelledby="debts-h">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <h2 id="debts-h" className="text-2xl font-bold">Loans and debts</h2>
+              <h2 id="debts-h" className="text-2xl font-bold">{t(lang, "home.loans")}</h2>
               <Link href="/debts/plan" className="font-bold">Payoff plans</Link>
             </div>
             <p className="text-ink-soft">{m(debts.totalMinor, { className: "font-bold text-ink" })} still owed across {debts.count} {debts.count === 1 ? "loan or card" : "loans and cards"}, with {m(debts.monthlyMinor, { className: "font-bold text-ink" })} in regular payments each month.{debts.stale > 0 ? <> {debts.stale === 1 ? "One balance has" : `${debts.stale} balances have`} not been updated for over 45 days. <Link href="/debts" className="font-bold">Update</Link>.</> : null}</p>
@@ -234,7 +237,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         <section className="card lg:col-span-2" aria-labelledby="recent">
           <div className="mb-2 flex items-center justify-between">
-            <h2 id="recent" className="text-2xl font-bold">Latest activity</h2>
+            <h2 id="recent" className="text-2xl font-bold">{t(lang, "home.latest")}</h2>
             <Link href="/transactions" className="btn btn-quiet btn-small">See all</Link>
           </div>
           {d.recent.length === 0 ? <p className="text-ink-soft">No transactions yet. Add your first with the yellow plus button.</p> : (

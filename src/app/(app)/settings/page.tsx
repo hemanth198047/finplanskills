@@ -1,20 +1,35 @@
 import type { Metadata } from "next";
 import { requireCtx } from "@/server/context";
 import { activityLog, DataError } from "@/server/data";
-import { PageHeader } from "@/ui/bits";
+import { Notice, PageHeader } from "@/ui/bits";
+import { getLang } from "@/server/lang";
+import { LANGS, t } from "@/i18n";
+import { setLangAction } from "@/app/actions/lang";
+import { NOTICES } from "@/server/forms";
+import { first, type SP } from "@/server/period";
 import { DeleteAccountForm, DeleteHouseholdForm } from "./danger-forms";
 
 export const metadata: Metadata = { title: "Your data" };
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
   const ctx = await requireCtx();
+  const lang = await getLang();
+  const notice = NOTICES[first((await searchParams).notice) ?? ""];
   let log: ReturnType<typeof activityLog> | null = null;
   try { log = activityLog(ctx, 50); } catch (e) { if (!(e instanceof DataError)) throw e; }
   const owner = ctx.role === "owner";
   return (
     <>
+      {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
       <PageHeader title="Your data" subtitle="Take a copy, see what has happened, or delete everything. It is yours." />
+      <section className="card mb-5" aria-labelledby="lg"><h2 id="lg" className="mb-1 text-xl font-bold">{t(lang, "lang.title")}</h2>
+        <p className="mb-3 text-ink-soft">{t(lang, "lang.help")}</p>
+        <form action={setLangAction} className="flex flex-wrap items-center gap-3">
+          <label htmlFor="lang" className="sr-only">{t(lang, "lang.title")}</label>
+          <select id="lang" name="lang" className="input !w-auto" defaultValue={lang}>{LANGS.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
+          <button className="btn btn-secondary">{t(lang, "lang.save")}</button>
+        </form></section>
       <section className="card" aria-labelledby="dl"><h2 id="dl" className="mb-2 text-xl font-bold">Download a copy</h2>
         <p className="mb-3 text-ink-soft">Contains what you can see: your accounts, transactions, bills, budgets, goals, loans and review notes. Accounts shared with you as totals only, and anything private to someone else, are left out. Passwords and access keys are never included.</p>
         <div className="flex flex-wrap gap-3"><a href="/settings/export.json" className="btn btn-primary" download>Everything (JSON)</a><a href="/settings/transactions.csv" className="btn btn-secondary" download>Transactions (CSV, opens in Excel)</a></div>

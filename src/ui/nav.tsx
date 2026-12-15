@@ -2,20 +2,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "./icons";
-import { SECTIONS, ALL_ITEMS } from "./nav-items";
+import { SECTIONS, ALL_ITEMS, type NavLabels } from "./nav-items";
 
 const active = (path: string, href: string) => path === href || path.startsWith(href + "/");
 
-export function SideNav() {
+export function SideNav({ labels }: { labels: NavLabels }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="-mr-2 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-2">
       {SECTIONS.map((s) => (
-        <div key={s.title} className="flex flex-col gap-1">
-          <p className="px-3 text-sm font-bold text-ink-soft">{s.title}</p>
+        <div key={s.key} className="flex flex-col gap-1">
+          <p className="px-3 text-sm font-bold text-ink-soft">{labels.sections[s.key]}</p>
           {s.items.map((i) => (
             <Link key={i.href} href={i.href} className="side-link" aria-current={active(path, i.href) ? "page" : undefined}>
-              <Icon name={i.icon} />{i.label}
+              <Icon name={i.icon} />{labels.items[i.href]}
             </Link>
           ))}
         </div>
@@ -24,11 +24,11 @@ export function SideNav() {
   );
 }
 
-export function BottomNav() {
+export function BottomNav({ labels }: { labels: NavLabels }) {
   const path = usePathname();
   const pick = (h: string) => ALL_ITEMS.find((i) => i.href === h)!;
-  const left = [pick("/dashboard"), pick("/transactions")];
-  const right = [pick("/bills"), { href: "/more", label: "More", icon: "more" as const }];
+  const left = [pick("/dashboard"), pick("/transactions")].map((i) => ({ href: i.href, label: labels.items[i.href], icon: i.icon }));
+  const right = [pick("/bills"), { href: "/more", icon: "more" as const }].map((i) => ({ href: i.href, label: i.href === "/more" ? labels.more : labels.items[i.href], icon: i.icon }));
   const L = (i: { href: string; label: string; icon: Parameters<typeof Icon>[0]["name"] }) => (
     <Link key={i.href} href={i.href} className="nav-link" aria-current={active(path, i.href) ? "page" : undefined}>
       <Icon name={i.icon} /><span>{i.label}</span>
