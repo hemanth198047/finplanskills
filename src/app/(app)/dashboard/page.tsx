@@ -141,7 +141,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <ul className="mt-2 space-y-3">
               {d.review.uncategorised > 0 && <ReviewItem href={`/transactions?p=${kind}&d=${period.start}&cat=none`} title={`${d.review.uncategorised} without a category`} why="Adding categories makes the charts more useful." />}
               {d.review.possible_duplicates > 0 && <ReviewItem href={`/transactions?p=${kind}&d=${period.start}`} title={`${d.review.possible_duplicates} possible double ${d.review.possible_duplicates > 1 ? "entries" : "entry"}`} why="Same account, amount and day. They may be two real purchases." />}
-              {d.review.possible_transfers > 0 && <ReviewItem href={`/transactions?p=${kind}&d=${period.start}`} title={`${d.review.possible_transfers} possible transfer${d.review.possible_transfers > 1 ? "s" : ""} between your accounts`} why="Opposite amounts on two accounts within two days. Recording them as a transfer keeps them out of income and spending." />}
+              {d.review.possible_transfers > 0 && <ReviewItem href="/transfers" title={`${d.review.possible_transfers} possible transfer${d.review.possible_transfers > 1 ? "s" : ""} between your accounts`} why="Opposite amounts on two accounts within two days. Recording them as a transfer keeps them out of income and spending." />}
             </ul>
           )}
         </section>

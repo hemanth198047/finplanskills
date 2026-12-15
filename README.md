@@ -36,6 +36,8 @@ Track money, plan together and make steady progress as a household. Built for fa
 
 **Restore from a backup:** *Your data, Restore a backup* reads a Hearth JSON download, shows a preview of what it holds, and rebuilds accounts (with balances), transactions (own-account transfers stay paired), categories, bills, budgets, goals, loans and review notes. It only works in an empty household so nothing is doubled, it is all or nothing, sample accounts are left out, and everything restored starts private to the person restoring. Comments, bill payment history, sharing choices and connections are not in a backup.
 
+**Link transfers:** *Activity, Link transfers* pairs money that left one account with the same amount arriving in another within three days (last 120 days, only accounts you can edit). You confirm each pair; nothing is linked automatically, ambiguous matches are never guessed, and linking changes how entries are counted, not any balance. Linked transfers can be unlinked from their detail page, and a pair can be marked "separate" so it is not suggested again.
+
 Not built yet (and not shown as if it were): real bank connections, email and phone notifications, PDF statement reading. See the roadmap in `docs/00-audit-and-plan.md`.
 
 ## Run it

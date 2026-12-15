@@ -1,3 +1,4 @@
+import { unlinkAction } from "@/app/actions/transfers";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireCtx } from "@/server/context";
@@ -32,6 +33,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <>
           <EditTxForm tx={{ id: tx.id, kind: tx.kind, amountMinor: Math.abs(tx.amount_minor), currency: tx.currency, date: tx.date, description: tx.description, category: tx.category_id ?? "", scope: tx.scope, notes: tx.notes ?? "", payer: tx.payer_member_id ?? "", isTransfer: Boolean(tx.transfer_group_id) }}
             categories={listCategories(ctx)} members={listMembers(ctx).map((m) => ({ id: m.id, name: m.display_name }))} />
+          {tx.transfer_group_id && tx.editable && <form action={unlinkAction} className="mt-6"><input type="hidden" name="id" value={tx.id} /><button className="btn btn-secondary">Unlink this transfer</button><p className="mt-1 text-sm text-ink-soft">Turns both sides back into ordinary money in and money out. No balance changes.</p></form>}
           <form action={deleteTxAction} className="mt-6"><input type="hidden" name="id" value={tx.id} /><button className="btn btn-danger">Delete this entry</button></form>
         </>
       ) : <Notice tone="info">You can view this entry but not change it. Only people with edit access to the account can.</Notice>}

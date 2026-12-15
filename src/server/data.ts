@@ -54,7 +54,7 @@ const ACTION_TEXT: Record<string, string> = {
   "import.committed": "A statement import was saved", "import.undone": "A statement import was undone",
   "connection.created": "A connection was set up", "connection.revoked": "A connection was stopped", "connection.synced": "A connection synced",
   "debt.created": "A loan or debt was added", "debt.balance": "A loan balance was updated", "goal.created": "A goal was added", "comment.added": "A comment was added",
-  "data.exported": "Data was downloaded", "data.restored": "A backup was restored", "account.self_deleted": "A person deleted their sign-in account",
+  "data.exported": "Data was downloaded", "data.restored": "A backup was restored", "transfer.linked": "Two entries were linked as a transfer", "transfer.unlinked": "A transfer was unlinked", "account.self_deleted": "A person deleted their sign-in account",
 };
 /** What happened and when. Never what was in it. Only the owner sees the household's log. */
 export function activityLog(ctx: Ctx, limit = 100) {

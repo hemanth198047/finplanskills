@@ -35,7 +35,7 @@ export default async function Activity({ searchParams }: { searchParams: Promise
   return (
     <>
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
-      <PageHeader title="Activity" subtitle="Everything you can see, newest first." action={<Link href="/transactions/new" className="btn btn-primary"><Icon name="plus" size={20} />Add</Link>} />
+      <PageHeader title="Activity" subtitle="Everything you can see, newest first." action={<span className="flex flex-wrap gap-2"><Link href="/transfers" className="btn btn-secondary">Link transfers</Link><Link href="/transactions/new" className="btn btn-primary"><Icon name="plus" size={20} />Add</Link></span>} />
       <PeriodNav base="/transactions" kind={kind} period={period} prev={prev} next={next} locale={locale} extra={extra} />
 
       <form className="card mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" role="search" aria-label="Filter transactions">
