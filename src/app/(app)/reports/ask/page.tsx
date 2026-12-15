@@ -4,6 +4,7 @@ import { aiConfigured, aiEnabled } from "@/server/ai";
 import { REPORTS } from "@/server/report-catalog";
 import { NOTICES } from "@/server/forms";
 import { first, type SP } from "@/server/period";
+import Link from "next/link";
 import { Notice, PageHeader } from "@/ui/bits";
 import { setAiAction } from "@/app/actions/ai";
 import { AskForm } from "./ask-form";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
   const ctx = await requireCtx(), sp = await searchParams, can = canManageHousehold(ctx.role);
   const notice = NOTICES[first(sp.notice) ?? ""], error = first(sp.error);
-  const enabled = aiEnabled(ctx.household.id), configured = aiConfigured();
+  const enabled = aiEnabled(ctx.household.id), configured = aiConfigured(ctx.household.id);
   const titles = Object.fromEntries(REPORTS.map((r) => [r.id, r.title]));
   return (
     <>
@@ -31,7 +32,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <li>It goes to the AI provider this server is set up with, under their terms. Only what you can already see is ever used. A private account of someone else never is.</li>
           <li>A summary is a draft in words. Check it against the table next to it. Hearth is not a financial adviser.</li>
         </ul>
-        {!configured && <Notice tone="info">AI is not set up on this server (no provider key was added by whoever runs it), so it cannot be turned on. Everything else here works.</Notice>}
+        {!configured && <Notice tone="info">No AI provider is set up yet, so it cannot be turned on. Everything else here works.</Notice>}
+        {can && <p className="mt-3"><Link href="/ai-settings" className="btn btn-secondary btn-small">AI provider settings</Link></p>}
         {can ? (
           <form action={setAiAction} className="mt-3"><input type="hidden" name="on" value={enabled ? "no" : "yes"} />
             <button className={enabled ? "btn btn-secondary" : "btn btn-primary"} disabled={!configured && !enabled}>{enabled ? "Turn AI help off" : "Turn AI help on for this household"}</button></form>
