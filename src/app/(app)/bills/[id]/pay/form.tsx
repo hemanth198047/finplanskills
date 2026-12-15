@@ -7,7 +7,7 @@ import { Field, Money } from "@/ui/bits";
 interface Match { id: string; reasons: string[]; description: string; account: string; date: string; amountMinor: number; currency: string }
 type How = "link" | "record" | "mark_paid" | "skip";
 
-export function PayForm(p: { locale: string; id: string; due: string; matches: Match[]; accounts: { id: string; name: string; currency: string }[]; defaultAccount: string; defaultDate: string; defaultAmount: string }) {
+export function PayForm(p: { income: boolean; locale: string; id: string; due: string; matches: Match[]; accounts: { id: string; name: string; currency: string }[]; defaultAccount: string; defaultDate: string; defaultAmount: string }) {
   const [state, action] = useActionState(settleAction, {});
   const v = state.values ?? {};
   const [how, setHow] = useState<How>((v.how as How) || (p.matches.length ? "link" : p.accounts.length ? "record" : "mark_paid"));
@@ -21,11 +21,11 @@ export function PayForm(p: { locale: string; id: string; due: string; matches: M
       <input type="hidden" name="id" value={p.id} /><input type="hidden" name="due" value={p.due} />
       <Messages state={state} />
       <fieldset className="grid gap-2 sm:grid-cols-2">
-        <legend className="mb-2 text-xl font-bold">How was it paid?</legend>
+        <legend className="mb-2 text-xl font-bold">{p.income ? "How did it arrive?" : "How was it paid?"}</legend>
         {p.matches.length > 0 && opt("link", "It matches a payment I already have", "Link the transaction below.")}
-        {opt("record", "Record the payment now", "Adds a transaction to the account you choose.", p.accounts.length === 0)}
-        {opt("mark_paid", "Mark as paid, no transaction", "It was paid some other way, or is already tracked.")}
-        {opt("skip", "Skip this one", "It was not due or not needed this time.")}
+        {opt("record", p.income ? "Record the money received" : "Record the payment now", "Adds a transaction to the account you choose.", p.accounts.length === 0)}
+        {opt("mark_paid", p.income ? "Mark as received, no transaction" : "Mark as paid, no transaction", "It happened some other way, or is already tracked.")}
+        {opt("skip", "Skip this one", "It did not happen or was not needed this time.")}
       </fieldset>
 
       {how === "link" && (
@@ -41,12 +41,12 @@ export function PayForm(p: { locale: string; id: string; due: string; matches: M
       )}
       {(how === "record" || how === "mark_paid") && (
         <div className="card grid gap-4 sm:grid-cols-2">
-          {how === "record" && <Field label="Paid from" htmlFor="account"><select id="account" name="account" className="input" defaultValue={v.account || p.defaultAccount}>{p.accounts.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}</select></Field>}
-          <Field label="Amount paid" htmlFor="amount"><input id="amount" name="amount" inputMode="decimal" className="input" defaultValue={v.amount || p.defaultAmount} /></Field>
-          <Field label="Date paid" htmlFor="date"><input id="date" name="date" type="date" className="input" defaultValue={v.date || p.defaultDate} /></Field>
+          {how === "record" && <Field label={p.income ? "Received into" : "Paid from"} htmlFor="account"><select id="account" name="account" className="input" defaultValue={v.account || p.defaultAccount}>{p.accounts.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}</select></Field>}
+          <Field label={p.income ? "Amount received" : "Amount paid"} htmlFor="amount"><input id="amount" name="amount" inputMode="decimal" className="input" defaultValue={v.amount || p.defaultAmount} /></Field>
+          <Field label={p.income ? "Date received" : "Date paid"} htmlFor="date"><input id="date" name="date" type="date" className="input" defaultValue={v.date || p.defaultDate} /></Field>
         </div>
       )}
-      <Submit pendingText="Saving…">{how === "skip" ? "Skip this payment" : how === "link" ? "Link this payment" : how === "record" ? "Record and mark paid" : "Mark as paid"}</Submit>
+      <Submit pendingText="Saving…">{how === "skip" ? "Skip this payment" : how === "link" ? "Link this payment" : how === "record" ? (p.income ? "Record and mark received" : "Record and mark paid") : (p.income ? "Mark as received" : "Mark as paid")}</Submit>
     </form>
   );
 }

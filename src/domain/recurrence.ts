@@ -57,7 +57,7 @@ export const STATUS_LABEL: Record<BillStatus, string> = {
 
 // ---- Matching a payment to a bill ----------------------------------------------------------
 
-export interface MatchBill { name: string; dueDate: string; amountMinor: number; estimate: boolean; accountId: string | null }
+export interface MatchBill { name: string; dueDate: string; amountMinor: number; estimate: boolean; accountId: string | null; /** money going out (default) or coming in */ direction?: "out" | "in" }
 export interface MatchTxn { id: string; accountId: string; date: string; /** signed: money out is negative */ amountMinor: number; description: string }
 export interface Match { txnId: string; score: number; reasons: string[] }
 
@@ -66,7 +66,7 @@ const words = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w
 
 /**
  * Suggests which transactions might be the payment for a bill. It only suggests: a person confirms.
- * A transaction qualifies when money went out, it is within a week before to ten days after the due date,
+ * A transaction qualifies when money moved the right way (out for a bill, in for expected income), it is within a week before to ten days after the due date,
  * the amount is close (1% for fixed bills, 25% for estimates), and it is in the bill's account if one is set.
  */
 export function matchCandidates(bill: MatchBill, txns: MatchTxn[], max = 3): Match[] {
@@ -75,7 +75,7 @@ export function matchCandidates(bill: MatchBill, txns: MatchTxn[], max = 3): Mat
   const tol = bill.estimate ? 0.25 : 0.01;
   const nameWords = new Set(words(bill.name));
   for (const t of txns) {
-    if (t.amountMinor >= 0) continue;
+    if (bill.direction === "in" ? t.amountMinor <= 0 : t.amountMinor >= 0) continue;
     if (bill.accountId && t.accountId !== bill.accountId) continue;
     const off = daysBetween(bill.dueDate, t.date); // negative = paid early
     if (off < -7 || off > 10) continue;

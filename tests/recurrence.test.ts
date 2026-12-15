@@ -62,6 +62,10 @@ describe("matchCandidates", () => {
     expect(matchCandidates(bill, [t("in", "2026-12-10", 245000), t("wrong", "2026-12-10", -100000)])).toEqual([]);
     expect(matchCandidates({ ...bill, accountId: "a2" }, [t("x", "2026-12-10", -245000, "", "a1")])).toEqual([]);
   });
+  it("for money coming in, only deposits qualify", () => {
+    const inBill = { ...bill, direction: "in" as const };
+    expect(matchCandidates(inBill, [t("dep", "2026-12-10", 245000), t("out", "2026-12-10", -245000)]).map((x) => x.txnId)).toEqual(["dep"]);
+  });
   it("is more forgiving for estimates", () => {
     expect(matchCandidates({ ...bill, estimate: true }, [t("e", "2026-12-10", -280000)]).map((x) => x.txnId)).toEqual(["e"]);
     expect(matchCandidates(bill, [t("e", "2026-12-10", -280000)])).toEqual([]);

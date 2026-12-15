@@ -39,6 +39,7 @@ export const NOTICES: Record<string, { tone: "success" | "info" | "warn" | "erro
   bill_paid: { tone: "success", text: "Marked as paid." },
   bill_skipped: { tone: "info", text: "Skipped this one." },
   bill_reopened: { tone: "info", text: "Re-opened. Any payment you recorded is still in your activity." },
+  budgets_saved: { tone: "success", text: "Budgets saved." },
   failed: { tone: "error", text: "That did not work. Nothing was changed. Please try again." },
   forbidden: { tone: "error", text: "You do not have permission to do that." },
 };

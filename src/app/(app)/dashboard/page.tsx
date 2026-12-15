@@ -7,6 +7,8 @@ import { NOTICES } from "@/server/forms";
 import { Money, Notice, ProvenanceBadge, EmptyState } from "@/ui/bits";
 import { listAccounts } from "@/server/accounts";
 import { dueSummary } from "@/server/bills";
+import { budgetMonth } from "@/server/budgets";
+import { buildForecast } from "@/server/forecast";
 import { StatusPill } from "@/ui/bill-bits";
 import { formatDay } from "@/ui/format";
 import { Icon } from "@/ui/icons";
@@ -28,6 +30,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const firstName = ctx.userName.split(" ")[0];
   const m = (minor: number, extra = {}) => <Money minor={minor} currency={currency} locale={locale} {...extra} />;
   const due = dueSummary(ctx, 14);
+  const bm = budgetMonth(ctx, d.today.slice(0, 7), d.today);
+  const fc = buildForecast(ctx, { days: 30 }, d.today);
   const hasSimulated = listAccounts(ctx).some((a) => a.simulated);
   const outDiff = d.flow.out_minor - d.prevFlow.out_minor;
 
@@ -58,7 +62,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <p className="mt-3 text-sm text-white/85">
           {due.count === 0
             ? "No bills are overdue or due in the next 14 days."
-            : <>Bills overdue or due in the next 14 days: <strong className="tnum">{m(due.totalMinor)}</strong>{due.hasEstimate ? " (some are estimates)" : ""}. After those, about <strong className="tnum">{m(d.liquid_minor - due.totalMinor)}</strong> would be left. Goals and a full forecast come later.</>}
+            : <>Bills overdue or due in the next 14 days: <strong className="tnum">{m(due.totalMinor)}</strong>{due.hasEstimate ? " (some are estimates)" : ""}. After those, about <strong className="tnum">{m(d.liquid_minor - due.totalMinor)}</strong> would be left. <Link href="/forecast" className="font-bold underline">See the forecast</Link>.</>}
         </p>
       </section>
 
@@ -130,6 +134,30 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           )}
         </section>
 
+        <section className="card" aria-labelledby="bud">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3"><h2 id="bud" className="text-2xl font-bold">Budgets this month</h2><Link href="/budgets" className="font-bold">Open</Link></div>
+          {bm.lines.length === 0 ? (
+            <p className="text-ink-soft">No budgets yet. Give groceries, eating out and other categories a monthly limit, and we will show how you are doing. <Link href="/budgets" className="font-bold">Set budgets</Link></p>
+          ) : (
+            <>
+              <p className="font-display text-3xl font-extrabold tnum">{bm.totals.remainingMinor >= 0 ? <>{m(bm.totals.remainingMinor)} <span className="text-lg font-bold text-ink-soft">left</span></> : <>{m(-bm.totals.remainingMinor, { className: "text-coral-deep" })} <span className="text-lg font-bold text-ink-soft">over</span></>}</p>
+              <p className="mt-1 text-ink-soft">{bm.totals.over > 0 ? `${bm.totals.over} over budget` : "None over budget"}{bm.totals.near > 0 ? `, ${bm.totals.near} getting close` : ""}. {m(bm.totals.spentMinor)} spent of {m(bm.totals.budgetedMinor)}.</p>
+            </>
+          )}
+        </section>
+
+        <section className="card" aria-labelledby="fore">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3"><h2 id="fore" className="text-2xl font-bold">Next 30 days</h2><Link href="/forecast" className="font-bold">Forecast</Link></div>
+          {fc.accountCount === 0 ? <p className="text-ink-soft">Add a cash, bank or savings account to see a forecast.</p> : fc.shortfallExpected ? (
+            <p className="text-coral-deep"><strong>Heads up:</strong> on the expected path your balance goes below {fc.shortfallExpected.kind === "zero" ? "zero" : "your level"} on {formatDay(fc.shortfallExpected.date, locale, { day: "numeric", month: "short" })}. <Link href="/forecast" className="font-bold">See why</Link></p>
+          ) : fc.shortfallCautious ? (
+            <p className="text-ink-soft"><strong className="text-ink">Worth watching.</strong> If spending runs higher than expected, your balance could go below zero on {formatDay(fc.shortfallCautious.date, locale, { day: "numeric", month: "short" })}.</p>
+          ) : (
+            <p className="text-ink-soft">Your balance stays above zero on both the expected and cautious paths. The lowest expected point is <strong className="text-ink">{m(fc.expected.lowest.balanceMinor)}</strong> on {formatDay(fc.expected.lowest.date, locale, { day: "numeric", month: "short" })}.</p>
+          )}
+          <p className="mt-2 text-sm text-ink-soft">An estimate from your bills, expected income and recent spending.</p>
+        </section>
+
         <section className="card lg:col-span-2" aria-labelledby="soon">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
             <h2 id="soon" className="text-2xl font-bold">Coming up</h2>
@@ -144,7 +172,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <span className="flex items-center gap-3">{m(o.amountMinor, { className: "font-bold" })}<StatusPill status={o.status} /></span>
               </Link></li>))}</ul>
           )}
-          <p className="mt-2 text-sm text-ink-soft">Goals and a cash forecast are not built yet, so they are not shown.</p>
+          <p className="mt-2 text-sm text-ink-soft">Savings goals are not built yet, so they are not shown.</p>
         </section>
 
         <section className="card lg:col-span-2" aria-labelledby="recent">

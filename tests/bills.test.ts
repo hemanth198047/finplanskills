@@ -21,7 +21,7 @@ function addAdult(ctx: any, role = "adult") {
   d.prepare("INSERT INTO members(id,household_id,user_id,display_name,role,color,created_at) VALUES (?,?,?,?,?,?,?)").run(mid, ctx.household.id, uid, "Partner", role, "#000", S.db.nowIso());
   return S.ctx.contextForUser({ id: uid, display_name: "Partner", email: "x" });
 }
-const bill = (over: Record<string, unknown> = {}) => ({ name: "Electricity", kind: "bill", amountMinor: 245000, estimate: false, accountId: null, categoryId: null, frequency: "monthly", startDate: "2026-12-10", endDate: null, remindDays: 3, visibility: "household", notes: null, ...over });
+const bill = (over: Record<string, unknown> = {}) => ({ name: "Electricity", kind: "bill", amountMinor: 245000, estimate: false, accountId: null, categoryId: null, frequency: "monthly", startDate: "2026-12-10", endDate: null, remindDays: 3, visibility: "household", direction: "out", notes: null, ...over });
 const TODAY = "2026-12-15";
 
 describe("creating bills", () => {
@@ -147,6 +147,23 @@ describe("settling", () => {
     S.b.deleteBill(owner, id);
     expect(S.db.db().prepare("SELECT COUNT(*) n FROM bill_occurrences WHERE bill_id=?").get(id).n).toBe(0);
     expect(S.db.db().prepare("SELECT COUNT(*) n FROM transactions WHERE household_id=? AND description='Electricity'").get(owner.household.id).n).toBe(1);
+  });
+});
+
+describe("money coming in", () => {
+  it("matches a deposit, records income, and stays out of the amount due", () => {
+    const ctx = family();
+    const acc = S.a.createAccount(ctx, { name: "Main", kind: "bank", currency: "INR", openingBalanceMinor: 0, openingDate: "2026-01-01", visibility: "private" });
+    const sal = S.b.createBill(ctx, bill({ name: "Salary", direction: "in", amountMinor: 9_500_000, startDate: "2026-12-14", accountId: acc }));
+    const dep = S.t.createTransaction(ctx, { accountId: acc, kind: "income", amountMinor: 9_500_000, date: "2026-12-14", description: "ACME SALARY", scope: "personal" });
+    const spend = S.t.createTransaction(ctx, { accountId: acc, kind: "expense", amountMinor: 9_500_000, date: "2026-12-14", description: "Decoy", scope: "personal" });
+    const o = S.b.occurrences(ctx, "2026-12-01", "2026-12-31", TODAY, { withMatches: true })[0];
+    expect(o.matches.map((m: any) => m.txnId)).toEqual([dep]); // the same-sized expense is not a match
+    expect(() => S.b.settle(ctx, sal, "2026-12-14", { type: "link", transactionId: spend })).toThrow(/cannot be linked/);
+    expect(S.b.dueSummary(ctx, 14, TODAY).count).toBe(0); // income is not a bill to pay
+    S.b.settle(ctx, sal, "2027-01-14", { type: "record", accountId: acc, date: "2027-01-14", amountMinor: 9_500_000 });
+    expect(S.db.db().prepare("SELECT kind, amount_minor FROM transactions WHERE household_id=? AND description='Salary'").get(ctx.household.id)).toEqual({ kind: "income", amount_minor: 9_500_000 });
+    expect(S.b.buildIcs(ctx, TODAY)).toContain("Salary expected");
   });
 });
 

@@ -19,13 +19,14 @@ export const LOOKBACK_DAYS = 45;
 interface BillRow {
   id: string; household_id: string; created_by: string; name: string; kind: BillKind; amount_minor: number; amount_is_estimate: number; currency: string;
   category_id: string | null; account_id: string | null; frequency: Frequency; start_date: string; end_date: string | null; remind_days: number;
-  visibility: "private" | "household"; active: number; notes: string | null; created_at: string; creator_name: string;
+  visibility: "private" | "household"; direction: "out" | "in"; active: number; notes: string | null; created_at: string; creator_name: string;
 }
 export interface BillView extends BillRow { canEdit: boolean; account_name: string | null }
 
 export interface BillInput {
   name: string; kind: BillKind; amountMinor: number; estimate: boolean; accountId: string | null; categoryId: string | null;
   frequency: Frequency; startDate: string; endDate: string | null; remindDays: number; visibility: "private" | "household"; notes: string | null;
+  /** "in" = money expected to arrive, such as salary */ direction: "out" | "in";
 }
 
 const canEditRow = (ctx: Ctx, b: Pick<BillRow, "created_by" | "visibility">) =>
@@ -65,6 +66,7 @@ function validate(ctx: Ctx, i: BillInput) {
   if (i.endDate && (!isValidISODate(i.endDate) || i.endDate < i.startDate)) throw new BillError("The last due date cannot be before the first.");
   if (!Number.isInteger(i.remindDays) || i.remindDays < 0 || i.remindDays > 30) throw new BillError("Choose a reminder between 0 and 30 days before.");
   if (i.visibility !== "private" && i.visibility !== "household") throw new BillError("Choose who can see this bill.");
+  if (i.direction !== "out" && i.direction !== "in") throw new BillError("Choose whether money goes out or comes in.");
   let currency = ctx.household.currency;
   if (i.accountId) currency = getAccount(ctx, i.accountId, "details").currency;
   if (i.categoryId && !db().prepare("SELECT 1 FROM categories WHERE id=? AND household_id=?").get(i.categoryId, ctx.household.id)) throw new BillError("Choose a category from your list.");
@@ -75,9 +77,9 @@ export function createBill(ctx: Ctx, i: BillInput): string {
   const { name, currency } = validate(ctx, i);
   const id = newId(), now = nowIso();
   db().prepare(
-    `INSERT INTO bills(id,household_id,created_by,name,kind,amount_minor,amount_is_estimate,currency,category_id,account_id,frequency,start_date,end_date,remind_days,visibility,notes,created_at,updated_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-  ).run(id, ctx.household.id, ctx.memberId, name, i.kind, i.amountMinor, i.estimate ? 1 : 0, currency, i.categoryId, i.accountId, i.frequency, i.startDate, i.endDate, i.remindDays, i.visibility, i.notes?.trim() || null, now, now);
+    `INSERT INTO bills(id,household_id,created_by,name,kind,amount_minor,amount_is_estimate,currency,category_id,account_id,frequency,start_date,end_date,remind_days,visibility,direction,notes,created_at,updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  ).run(id, ctx.household.id, ctx.memberId, name, i.kind, i.amountMinor, i.estimate ? 1 : 0, currency, i.categoryId, i.accountId, i.frequency, i.startDate, i.endDate, i.remindDays, i.visibility, i.direction, i.notes?.trim() || null, now, now);
   audit({ householdId: ctx.household.id, userId: ctx.userId, action: "bill.created", targetType: "bill", targetId: id, detail: `${i.kind}, ${i.frequency}, ${i.visibility}` });
   return id;
 }
@@ -88,8 +90,8 @@ export function updateBill(ctx: Ctx, id: string, i: BillInput) {
   const { name, currency } = validate(ctx, i);
   if (i.visibility !== b.visibility && b.created_by !== ctx.memberId) throw new BillError("Only the person who added this bill can change who can see it.");
   db().prepare(
-    `UPDATE bills SET name=?,kind=?,amount_minor=?,amount_is_estimate=?,currency=?,category_id=?,account_id=?,frequency=?,start_date=?,end_date=?,remind_days=?,visibility=?,notes=?,updated_at=? WHERE id=?`,
-  ).run(name, i.kind, i.amountMinor, i.estimate ? 1 : 0, currency, i.categoryId, i.accountId, i.frequency, i.startDate, i.endDate, i.remindDays, i.visibility, i.notes?.trim() || null, nowIso(), id);
+    `UPDATE bills SET name=?,kind=?,amount_minor=?,amount_is_estimate=?,currency=?,category_id=?,account_id=?,frequency=?,start_date=?,end_date=?,remind_days=?,visibility=?,direction=?,notes=?,updated_at=? WHERE id=?`,
+  ).run(name, i.kind, i.amountMinor, i.estimate ? 1 : 0, currency, i.categoryId, i.accountId, i.frequency, i.startDate, i.endDate, i.remindDays, i.visibility, i.direction, i.notes?.trim() || null, nowIso(), id);
   audit({ householdId: ctx.household.id, userId: ctx.userId, action: "bill.updated", targetType: "bill", targetId: id });
 }
 
@@ -126,7 +128,7 @@ function paymentCandidates(ctx: Ctx, from: string, to: string) {
   const ph = ids.map(() => "?").join(",");
   return db().prepare(
     `SELECT id, account_id accountId, date, amount_minor amountMinor, description FROM transactions
-     WHERE account_id IN (${ph}) AND kind='expense' AND amount_minor<0 AND date BETWEEN ? AND ?
+     WHERE account_id IN (${ph}) AND kind IN ('expense','income') AND amount_minor<>0 AND date BETWEEN ? AND ?
        AND id NOT IN (SELECT transaction_id FROM bill_occurrences WHERE transaction_id IS NOT NULL)`,
   ).all(...ids, from, to) as { id: string; accountId: string; date: string; amountMinor: number; description: string }[];
 }
@@ -158,7 +160,7 @@ export function occurrences(ctx: Ctx, from: string, to: string, today = todayIn(
     const open = out.filter((o) => !o.settled && o.dueDate <= addDays(today, 7));
     if (open.length) {
       const cands = paymentCandidates(ctx, addDays(open.reduce((m, o) => (o.dueDate < m ? o.dueDate : m), open[0].dueDate), -7), today);
-      for (const o of open) o.matches = matchCandidates({ name: o.bill.name, dueDate: o.dueDate, amountMinor: o.bill.amount_minor, estimate: o.estimate, accountId: o.bill.account_id }, cands);
+      for (const o of open) o.matches = matchCandidates({ name: o.bill.name, dueDate: o.dueDate, amountMinor: o.bill.amount_minor, estimate: o.estimate, accountId: o.bill.account_id, direction: o.bill.direction }, cands);
     }
   }
   return out.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.bill.name.localeCompare(b.bill.name));
@@ -192,13 +194,13 @@ export function settle(ctx: Ctx, billId: string, dueDate: string, a: SettleActio
     ins("paid", a.amountMinor, a.date, null);
   } else if (a.type === "link") {
     const t = paymentCandidates(ctx, "0000-01-01", "9999-12-31").find((x) => x.id === a.transactionId);
-    if (!t) throw new BillError("That transaction cannot be linked. It may already be used for another payment.");
+    if (!t || (b.direction === "in" ? t.amountMinor <= 0 : t.amountMinor >= 0)) throw new BillError("That transaction cannot be linked. It may already be used for another payment.");
     ins("paid", Math.abs(t.amountMinor), t.date, t.id);
   } else {
     if (!isValidISODate(a.date) || !(a.amountMinor > 0)) throw new BillError("Enter the date paid and an amount greater than zero.");
     tx(d, () => {
       const txId = createTransaction(ctx, {
-        accountId: a.accountId, kind: "expense", amountMinor: a.amountMinor, date: a.date, description: b.name,
+        accountId: a.accountId, kind: b.direction === "in" ? "income" : "expense", amountMinor: a.amountMinor, date: a.date, description: b.name,
         categoryId: b.category_id, scope: b.visibility === "household" ? "shared" : "personal", notes: null,
       });
       ins("paid", a.amountMinor, a.date, txId);
@@ -220,7 +222,7 @@ export function undoSettle(ctx: Ctx, billId: string, dueDate: string) {
 export interface DueSummary { days: number; totalMinor: number; count: number; overdueCount: number; hasEstimate: boolean; next: Occurrence[] }
 /** Unsettled payments in the household currency that are overdue or due in the next `days` days. Reminders live inside the app. */
 export function dueSummary(ctx: Ctx, days = 14, today = todayIn(ctx.household.time_zone)): DueSummary {
-  const open = occurrences(ctx, addDays(today, -LOOKBACK_DAYS), addDays(today, days), today).filter((o) => !o.settled && o.bill.currency === ctx.household.currency);
+  const open = occurrences(ctx, addDays(today, -LOOKBACK_DAYS), addDays(today, days), today).filter((o) => !o.settled && o.bill.currency === ctx.household.currency && o.bill.direction === "out");
   return {
     days, totalMinor: open.reduce((s, o) => s + o.amountMinor, 0), count: open.length, overdueCount: open.filter((o) => o.status === "overdue").length,
     hasEstimate: open.some((o) => o.estimate), next: open.slice(0, 5),
@@ -245,7 +247,7 @@ export function buildIcs(ctx: Ctx, today = todayIn(ctx.household.time_zone), now
     const next = addDays(o.dueDate, 1).replace(/-/g, "");
     const amount = `${o.bill.currency} ${minorToMajor(o.amountMinor, o.bill.currency).toFixed(currencyExponent(o.bill.currency))}${o.estimate ? " (estimate)" : ""}`;
     lines.push("BEGIN:VEVENT", `UID:${o.bill.id}-${ymd}@hearth.local`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd}`, `DTEND;VALUE=DATE:${next}`,
-      `SUMMARY:${esc(`${o.bill.name} due`)}`, `DESCRIPTION:${esc(`${amount}. ${BILL_KIND_LABEL[o.bill.kind]}.`)}`,
+      `SUMMARY:${esc(o.bill.direction === "in" ? `${o.bill.name} expected` : `${o.bill.name} due`)}`, `DESCRIPTION:${esc(`${amount}. ${BILL_KIND_LABEL[o.bill.kind]}.`)}`,
       "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(`${o.bill.name} is due soon`)}`, `TRIGGER:-P${o.bill.remind_days}D`, "END:VALARM", "END:VEVENT");
   }
   lines.push("END:VCALENDAR");

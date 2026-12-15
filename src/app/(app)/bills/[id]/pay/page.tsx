@@ -38,9 +38,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <>
       <PageHeader back={{ href: "/bills", label: "Bills" }} title={b.name}
-        subtitle={<span className="flex flex-wrap items-center gap-2">Due {formatDay(due, locale, { weekday: "long", day: "numeric", month: "long" })} · <Money minor={occ.amountMinor} currency={b.currency} locale={locale} /> {occ.estimate ? "(estimate)" : ""}<StatusPill status={occ.status} /></span>} />
+        subtitle={<span className="flex flex-wrap items-center gap-2">Due {formatDay(due, locale, { weekday: "long", day: "numeric", month: "long" })} · <Money minor={occ.amountMinor} currency={b.currency} locale={locale} /> {occ.estimate ? "(estimate)" : ""}<StatusPill status={occ.status} income={b.direction === "in"} /></span>} />
       {matches.length === 0 && <div className="mb-4"><Notice tone="info">We did not find a payment in your accounts that looks like this one. You can record the payment now, or mark it paid if you settled it some other way.</Notice></div>}
-      <PayForm locale={locale} id={id} due={due} matches={matches} accounts={accounts} defaultAccount={b.account_id && accounts.some((a) => a.id === b.account_id) ? b.account_id : accounts[0]?.id ?? ""} defaultDate={due > today ? today : due} defaultAmount={amount} />
+      <PayForm income={b.direction === "in"} locale={locale} id={id} due={due} matches={matches} accounts={accounts} defaultAccount={b.account_id && accounts.some((a) => a.id === b.account_id) ? b.account_id : accounts[0]?.id ?? ""} defaultDate={due > today ? today : due} defaultAmount={amount} />
       <p className="mt-4"><Link href={`/bills/${id}`} className="font-bold">See the full history</Link></p>
     </>
   );

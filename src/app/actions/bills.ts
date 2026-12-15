@@ -8,7 +8,7 @@ import { isValidISODate } from "@/domain/dates";
 import { s, keep, friendly, type FormState } from "@/server/forms";
 import type { Frequency } from "@/domain/recurrence";
 
-const FIELDS = ["name", "kind", "amount", "estimate", "account", "category", "frequency", "startDate", "endDate", "remindDays", "visibility", "notes"];
+const FIELDS = ["direction", "name", "kind", "amount", "estimate", "account", "category", "frequency", "startDate", "endDate", "remindDays", "visibility", "notes"];
 function isRedirect(e: unknown) { return typeof e === "object" && e !== null && "digest" in e && String((e as { digest: unknown }).digest).startsWith("NEXT_REDIRECT"); }
 const msg = (e: unknown) => (e instanceof B.BillError ? e.message : friendly(e));
 
@@ -23,6 +23,7 @@ function parse(ctx: Awaited<ReturnType<typeof requireCtx>>, fd: FormData): B.Bil
     name: s(fd, "name"), kind: s(fd, "kind") as B.BillKind, amountMinor: amount, estimate: s(fd, "estimate") === "1", accountId,
     categoryId: s(fd, "category") || null, frequency: s(fd, "frequency") as Frequency, startDate: s(fd, "startDate"), endDate: endDate || null,
     remindDays: Number(s(fd, "remindDays") || "3"), visibility: s(fd, "visibility") === "private" ? "private" : "household", notes: s(fd, "notes") || null,
+    direction: s(fd, "direction") === "in" ? "in" : "out",
   };
 }
 

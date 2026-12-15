@@ -65,7 +65,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             <ul>{occ.map((o) => (
               <li key={`${o.bill.id}|${o.dueDate}`}><Link href={o.settled ? `/bills/${o.bill.id}` : `/bills/${o.bill.id}/pay?due=${o.dueDate}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3 no-underline hover:bg-paper">
                 <span><span className="block font-extrabold text-ink">{o.bill.name}</span><span className="text-sm text-ink-soft">{formatDay(o.dueDate, locale, { weekday: "short", day: "numeric", month: "short" })}</span></span>
-                <span className="flex items-center gap-3"><Money minor={o.amountMinor} currency={o.bill.currency} locale={locale} className="font-bold" /><StatusPill status={o.status} /></span>
+                <span className="flex items-center gap-3"><Money minor={o.amountMinor} currency={o.bill.currency} locale={locale} className="font-bold" /><StatusPill status={o.status} income={o.bill.direction === "in"} /></span>
               </Link></li>))}</ul>
             <p className="mt-2 text-sm text-ink-soft">Still to pay this month: <Money minor={total} currency={ctx.household.currency} locale={locale} className="font-bold" />{occ.some((o) => !o.settled && o.estimate) ? ", including estimates" : ""}.</p>
           </>

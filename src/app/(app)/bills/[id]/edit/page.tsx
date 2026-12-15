@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!b.canEdit) redirect(`/bills/${id}?notice=forbidden`);
   const accounts = listAccounts(ctx).filter((a) => atLeast(a.level, "details") && !a.redacted).map((a) => ({ id: a.id, name: a.name, currency: a.currency }));
   const defaults = {
-    name: b.name, kind: b.kind, amount: minorToMajor(b.amount_minor, b.currency).toFixed(currencyExponent(b.currency)), estimate: b.amount_is_estimate ? "1" : "",
+    direction: b.direction, name: b.name, kind: b.kind, amount: minorToMajor(b.amount_minor, b.currency).toFixed(currencyExponent(b.currency)), estimate: b.amount_is_estimate ? "1" : "",
     account: b.account_id ?? "", category: b.category_id ?? "", frequency: b.frequency, startDate: b.start_date, endDate: b.end_date ?? "",
     remindDays: String(b.remind_days), visibility: b.visibility, notes: b.notes ?? "",
   };

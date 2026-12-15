@@ -8,6 +8,8 @@ const ITEMS: { href: string; label: string; icon: IconName }[] = [
   { href: "/transactions", label: "Activity", icon: "list" },
   { href: "/accounts", label: "Accounts", icon: "bank" },
   { href: "/bills", label: "Bills", icon: "calendar" },
+  { href: "/budgets", label: "Budgets", icon: "list" },
+  { href: "/forecast", label: "Forecast", icon: "clock" },
   { href: "/household", label: "Household", icon: "users" },
   { href: "/connections", label: "Connections", icon: "link" },
   { href: "/privacy", label: "Privacy", icon: "shield" },

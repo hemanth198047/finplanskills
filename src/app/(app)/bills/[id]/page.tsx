@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCtx } from "@/server/context";
-import { getBill, history, occurrences, BILL_KIND_LABEL } from "@/server/bills";
+import { getBill, history, occurrences } from "@/server/bills";
+import { kindText } from "@/server/bill-labels";
 import { NotFoundError } from "@/server/accounts";
 import { addDays, todayIn } from "@/domain/dates";
 import { FREQUENCY_LABEL } from "@/domain/recurrence";
@@ -31,7 +32,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <>
       {n && <Notice tone={n.tone}>{n.text}</Notice>}
       <PageHeader back={{ href: "/bills", label: "Bills" }} title={b.name}
-        subtitle={<>{BILL_KIND_LABEL[b.kind]} · {FREQUENCY_LABEL[b.frequency]}{!b.active ? " · paused" : ""}{b.visibility === "private" ? " · only you can see this" : ""}</>}
+        subtitle={<>{kindText(b)} · {FREQUENCY_LABEL[b.frequency]}{!b.active ? " · paused" : ""}{b.visibility === "private" ? " · only you can see this" : ""}</>}
         action={b.canEdit ? <Link href={`/bills/${id}/edit`} className="btn btn-secondary">Edit</Link> : undefined} />
 
       <section className="card mb-5" aria-labelledby="det">
@@ -52,7 +53,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {!b.active ? <p className="text-ink-soft">Paused, so nothing is scheduled.</p> : upcoming.length === 0 ? <p className="text-ink-soft">No more due dates.</p> : (
           <ul>{upcoming.map((o) => (
             <li key={o.dueDate}><Link href={`/bills/${id}/pay?due=${o.dueDate}`} className="flex items-center justify-between gap-3 rounded-2xl p-3 no-underline hover:bg-paper">
-              <span className="font-bold text-ink">{day(o.dueDate)}</span><span className="flex items-center gap-3"><Money minor={o.amountMinor} currency={b.currency} locale={locale} /><StatusPill status={o.status} /></span>
+              <span className="font-bold text-ink">{day(o.dueDate)}</span><span className="flex items-center gap-3"><Money minor={o.amountMinor} currency={b.currency} locale={locale} /><StatusPill status={o.status} income={b.direction === "in"} /></span>
             </Link></li>))}</ul>
         )}
       </section>

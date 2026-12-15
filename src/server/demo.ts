@@ -74,13 +74,14 @@ export function createDemoHousehold(userId: string, userName: string) {
   // A few invented recurring bills so the Bills pages have something to show. Dates are relative to today.
   const day = (n: number) => addDays(today, n);
   const bill = d.prepare(
-    `INSERT INTO bills(id,household_id,created_by,name,kind,amount_minor,amount_is_estimate,currency,category_id,account_id,frequency,start_date,end_date,remind_days,visibility,created_at,updated_at)
-     VALUES (?,?,?,?,?,?,?,'INR',?,?,?,?,?,?,'household',?,?)`,
+    `INSERT INTO bills(id,household_id,created_by,name,kind,amount_minor,amount_is_estimate,currency,category_id,account_id,frequency,start_date,end_date,remind_days,visibility,direction,created_at,updated_at)
+     VALUES (?,?,?,?,?,?,?,'INR',?,?,?,?,?,?,'household',?,?,?)`,
   );
-  bill.run(newId(), householdId, memberId, "Rent (demo)", "rent", 2800000, 0, cat("Rent or home loan"), joint, "monthly", day(-40), null, 3, now, now);
-  bill.run(newId(), householdId, memberId, "Electricity (demo)", "bill", 184000, 1, cat("Utilities"), joint, "monthly", day(-2), null, 3, now, now);
-  bill.run(newId(), householdId, memberId, "Car loan EMI (demo)", "emi", 1250000, 0, null, joint, "monthly", day(6), day(6 + 30 * 17), 5, now, now);
-  bill.run(newId(), householdId, memberId, "Streaming and apps (demo)", "subscription", 129900, 0, cat("Fun and hobbies"), joint, "monthly", day(11), null, 2, now, now);
+  bill.run(newId(), householdId, memberId, "Rent (demo)", "rent", 2800000, 0, cat("Rent or home loan"), joint, "monthly", day(-40), null, 3, 'out', now, now);
+  bill.run(newId(), householdId, memberId, "Electricity (demo)", "bill", 184000, 1, cat("Utilities"), joint, "monthly", day(-2), null, 3, 'out', now, now);
+  bill.run(newId(), householdId, memberId, "Car loan EMI (demo)", "emi", 1250000, 0, null, joint, "monthly", day(6), day(6 + 30 * 17), 5, 'out', now, now);
+  bill.run(newId(), householdId, memberId, "Streaming and apps (demo)", "subscription", 129900, 0, cat("Fun and hobbies"), joint, "monthly", day(11), null, 2, 'out', now, now);
+  bill.run(newId(), householdId, memberId, "Salary (demo)", "other", 9500000, 0, cat("Salary"), joint, "monthly", day(-18), null, 2, "in", now, now);
   return { householdId, memberId };
 }
 
