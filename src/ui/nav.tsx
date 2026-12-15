@@ -35,7 +35,7 @@ export function BottomNav() {
     </Link>
   );
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden">
       <div className="mx-auto flex max-w-lg items-center justify-around px-2 py-1.5">
         {left.map(L)}
         <Link href="/transactions/new" className="-mt-7 grid size-14 place-items-center rounded-full bg-sun text-ink shadow-[0_4px_0_var(--color-sun-deep)] ring-4 ring-paper" aria-label="Add a transaction">

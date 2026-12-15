@@ -12,6 +12,7 @@ import { buildForecast } from "@/server/forecast";
 import { listGoals } from "@/server/goals";
 import { debtSummary } from "@/server/debts";
 import { suggestionsFor } from "@/server/suggestions";
+import { alertsFor } from "@/server/alerts";
 import { Bar, PACE } from "@/ui/goal-bits";
 import { StatusPill } from "@/ui/bill-bits";
 import { formatDay } from "@/ui/format";
@@ -38,6 +39,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const fc = buildForecast(ctx, { days: 30 }, d.today);
   const goals = listGoals(ctx, {}, d.today).slice(0, 3);
   const debts = debtSummary(ctx, d.today);
+  const alerts = alertsFor(ctx, d.today);
   const ideas = suggestionsFor(ctx, d.today).slice(0, 2);
   const hasSimulated = listAccounts(ctx).some((a) => a.simulated);
   const outDiff = d.flow.out_minor - d.prevFlow.out_minor;
@@ -199,6 +201,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             })}</ul>
           )}
         </section>
+
+        {alerts.some((a) => a.level === "attention") && (
+          <section className="card lg:col-span-2" aria-labelledby="alerts-h">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="alerts-h" className="text-2xl font-bold">Needs attention</h2>
+              <Link href="/alerts" className="font-bold">All alerts ({alerts.length})</Link>
+            </div>
+            <ul className="space-y-1">{alerts.filter((a) => a.level === "attention").slice(0, 3).map((a) => <li key={a.key}><Link href={a.href} className="flex items-start gap-2 rounded-2xl p-2 no-underline hover:bg-paper"><span className="text-coral-deep"><Icon name="alert" size={20} /></span><span><span className="block font-extrabold text-ink">{a.title}</span><span className="text-sm text-ink-soft">{a.detail}</span></span></Link></li>)}</ul>
+          </section>
+        )}
 
         {ideas.length > 0 && (
           <section className="card lg:col-span-2" aria-labelledby="ideas-h">

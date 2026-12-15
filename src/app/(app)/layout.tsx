@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const demo = ctx.household.is_demo === 1;
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[17rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r-2 border-line bg-white p-5 md:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col print:!hidden gap-6 border-r-2 border-line bg-white p-5 md:flex">
         <Logo />
         <Link href="/transactions/new" className="btn btn-primary"><Icon name="plus" size={20} />Add transaction</Link>
         <SideNav />
@@ -35,7 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="flex items-center justify-between border-b-2 border-line bg-white px-4 py-3 md:hidden">
+        <header className="flex items-center justify-between border-b-2 border-line bg-white px-4 py-3 md:hidden print:hidden">
           <Logo />
           <form action={logoutAction}><button className="btn btn-quiet btn-small" aria-label="Sign out"><Icon name="logout" size={20} /></button></form>
         </header>
