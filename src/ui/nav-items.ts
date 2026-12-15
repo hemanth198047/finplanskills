@@ -13,6 +13,7 @@ export const SECTIONS: { key: Key; items: NavItem[] }[] = [
   ] },
   { key: "nav.plan", items: [
     { href: "/budgets", key: "nav.budgets", icon: "list" },
+    { href: "/rules", key: "nav.rules", icon: "sliders" },
     { href: "/goals", key: "nav.goals", icon: "sparkle" },
     { href: "/debts", key: "nav.debts", icon: "bank" },
     { href: "/forecast", key: "nav.forecast", icon: "clock" },

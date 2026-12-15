@@ -1,3 +1,4 @@
+import { categoryFor } from "./rules.ts";
 import crypto from "node:crypto";
 import { db, newId, nowIso, tx } from "./db.ts";
 import { audit } from "./audit.ts";
@@ -173,7 +174,7 @@ export function commitImport(ctx: Ctx, id: string, input: CommitInput) {
       const cat = input.categories.get(row.index);
       const original = (review.grid[row.index]?.[review.settings.descCol] ?? p.description).slice(0, 500);
       const res = ins.run(newId(), ctx.household.id, review.accountId, ctx.memberId, p.amountMinor! > 0 ? "income" : "expense", p.amountMinor!, review.currency, p.date!,
-        p.description.slice(0, 200) || "Imported entry", original, cat && validCats.has(cat) ? cat : null, scope, row.hash, id, ctx.memberId, now, now) as { changes: number };
+        p.description.slice(0, 200) || "Imported entry", original, (cat && validCats.has(cat) ? cat : null) ?? categoryFor(ctx.household.id, p.description, p.amountMinor!), scope, row.hash, id, ctx.memberId, now, now) as { changes: number };
       if (res.changes) added++; else skipped++;
     }
     d.prepare("UPDATE import_batches SET status='committed', raw_json='[]', imported_count=?, committed_at=? WHERE id=?").run(added, now, id);

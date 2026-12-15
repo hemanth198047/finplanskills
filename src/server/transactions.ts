@@ -1,3 +1,4 @@
+import { categoryFor } from "./rules.ts";
 import { db, newId, nowIso, tx } from "./db.ts";
 import { purgeComments } from "./comment-purge.ts";
 import { audit } from "./audit.ts";
@@ -67,7 +68,7 @@ export interface NewTx {
   accountId: string; kind: Exclude<TxKind, "transfer">; direction?: "in" | "out";
   amountMinor: number; // magnitude, > 0
   date: string; description: string; categoryId?: string | null; payerMemberId?: string | null;
-  scope: Scope; notes?: string | null; counterparty?: string | null;
+  scope: Scope; notes?: string | null; counterparty?: string | null; skipRules?: boolean;
 }
 
 export function createTransaction(ctx: Ctx, i: NewTx): string {
@@ -75,12 +76,15 @@ export function createTransaction(ctx: Ctx, i: NewTx): string {
   const a = getAccount(ctx, i.accountId, "edit");
   assertCategory(ctx, i.categoryId ?? null);
   assertMember(ctx, i.payerMemberId ?? null);
+  // No category chosen: let a saved rule file it. A category the person chose is never overridden.
+  let categoryId = i.categoryId ?? null;
+  if (!categoryId && (i.kind === "income" || i.kind === "expense") && !i.skipRules) categoryId = categoryFor(ctx.household.id, i.description, signFor(i.kind, i.direction) * i.amountMinor);
   const id = newId(), now = nowIso();
   db().prepare(
     `INSERT INTO transactions(id,household_id,account_id,payer_member_id,kind,amount_minor,currency,date,description,category_id,scope,notes,counterparty,source,verification,created_by,created_at,updated_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'user_entered','confirmed',?,?,?)`,
   ).run(id, ctx.household.id, a.id, i.payerMemberId ?? ctx.memberId, i.kind, signFor(i.kind, i.direction) * i.amountMinor, a.currency, i.date,
-    i.description.trim(), i.categoryId ?? null, i.scope, i.notes?.trim() || null, i.counterparty?.trim() || null, ctx.memberId, now, now);
+    i.description.trim(), categoryId, i.scope, i.notes?.trim() || null, i.counterparty?.trim() || null, ctx.memberId, now, now);
   return id;
 }
 

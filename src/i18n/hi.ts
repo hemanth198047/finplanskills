@@ -12,6 +12,7 @@ export const hi: Record<Key, string> = {
   "nav.bills": "बिल",
   "nav.alerts": "अलर्ट",
   "nav.quick": "त्वरित जोड़ें",
+  "nav.rules": "अपने-आप श्रेणी",
   "nav.budgets": "बजट",
   "nav.goals": "लक्ष्य",
   "nav.debts": "कर्ज़",

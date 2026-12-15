@@ -11,6 +11,7 @@ export const en = {
   "nav.bills": "Bills",
   "nav.alerts": "Alerts",
   "nav.quick": "Quick add",
+  "nav.rules": "Auto-categorise",
   "nav.budgets": "Budgets",
   "nav.goals": "Goals",
   "nav.debts": "Debts",

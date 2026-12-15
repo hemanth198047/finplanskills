@@ -46,6 +46,8 @@ export const NOTICES: Record<string, { tone: "success" | "info" | "warn" | "erro
   transfer_hidden: { tone: "info", text: "Hidden. We will not suggest that pair again." },
   email_sent: { tone: "success", text: "We sent a confirmation link to your email address. Reminders start only after you open it and press Confirm." },
   email_off: { tone: "info", text: "Reminder emails are off." },
+  rule_added: { tone: "success", text: "Rule saved. New entries that match will be filed automatically. Use Apply to file existing ones." },
+  rule_deleted: { tone: "info", text: "Rule removed. Entries it already filed keep their category." },
   lang_saved: { tone: "success", text: "Language saved on this device. Hindi covers menus and main headings for now." },
   debt_added: { tone: "success", text: "Added." },
   debt_saved: { tone: "success", text: "Updated." },
