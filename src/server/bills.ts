@@ -1,4 +1,5 @@
 import { db, newId, nowIso, tx } from "./db.ts";
+import { purgeComments } from "./comment-purge.ts";
 import { audit } from "./audit.ts";
 import { getAccount, listAccounts, NotFoundError, ForbiddenError } from "./accounts.ts";
 import { createTransaction } from "./transactions.ts";
@@ -107,6 +108,7 @@ export function deleteBill(ctx: Ctx, id: string) {
   const b = getBill(ctx, id);
   if (!b.canEdit) throw new ForbiddenError("You do not have permission to delete this bill.");
   db().prepare("DELETE FROM bills WHERE id=?").run(id);
+  purgeComments("bill", id);
   audit({ householdId: ctx.household.id, userId: ctx.userId, action: "bill.deleted", targetType: "bill", targetId: id });
 }
 

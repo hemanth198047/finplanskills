@@ -1,6 +1,7 @@
 import { db, newId, nowIso, tx } from "./db.ts";
 import { audit } from "./audit.ts";
 import { getAccount, listAccounts, NotFoundError, ForbiddenError } from "./accounts.ts";
+import { purgeComments } from "./comment-purge.ts";
 import { canManageHousehold, type Ctx } from "./context.ts";
 import { addDays, isValidISODate, todayIn } from "@/domain/dates";
 import { atLeast } from "@/domain/visibility";
@@ -114,6 +115,7 @@ export function deleteGoal(ctx: Ctx, id: string) {
   const g = getGoal(ctx, id);
   if (!g.canEdit) throw new ForbiddenError("You do not have permission to delete this goal.");
   db().prepare("DELETE FROM goals WHERE id=?").run(id);
+  purgeComments("goal", id);
   audit({ householdId: ctx.household.id, userId: ctx.userId, action: "goal.deleted", targetType: "goal", targetId: id });
 }
 

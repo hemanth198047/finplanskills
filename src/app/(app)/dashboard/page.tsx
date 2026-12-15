@@ -11,6 +11,7 @@ import { budgetMonth } from "@/server/budgets";
 import { buildForecast } from "@/server/forecast";
 import { listGoals } from "@/server/goals";
 import { debtSummary } from "@/server/debts";
+import { suggestionsFor } from "@/server/suggestions";
 import { Bar, PACE } from "@/ui/goal-bits";
 import { StatusPill } from "@/ui/bill-bits";
 import { formatDay } from "@/ui/format";
@@ -37,6 +38,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const fc = buildForecast(ctx, { days: 30 }, d.today);
   const goals = listGoals(ctx, {}, d.today).slice(0, 3);
   const debts = debtSummary(ctx, d.today);
+  const ideas = suggestionsFor(ctx, d.today).slice(0, 2);
   const hasSimulated = listAccounts(ctx).some((a) => a.simulated);
   const outDiff = d.flow.out_minor - d.prevFlow.out_minor;
 
@@ -197,6 +199,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             })}</ul>
           )}
         </section>
+
+        {ideas.length > 0 && (
+          <section className="card lg:col-span-2" aria-labelledby="ideas-h">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="ideas-h" className="text-2xl font-bold">Worth a look</h2>
+              <Link href="/suggestions" className="font-bold">All ideas</Link>
+            </div>
+            <ul className="space-y-2">{ideas.map((i) => <li key={i.key}><Link href="/suggestions" className="block rounded-2xl p-2 no-underline hover:bg-paper"><span className="font-extrabold text-ink">{i.title}</span><span className="block text-sm text-ink-soft">{i.evidence[0]}</span></Link></li>)}</ul>
+          </section>
+        )}
 
         {debts.count > 0 && (
           <section className="card lg:col-span-2" aria-labelledby="debts-h">

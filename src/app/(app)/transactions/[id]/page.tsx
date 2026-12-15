@@ -6,6 +6,7 @@ import { listMembers } from "@/server/households";
 import { first, type SP } from "@/server/period";
 import { NOTICES } from "@/server/forms";
 import { Notice, PageHeader, ProvenanceBadge } from "@/ui/bits";
+import { Comments } from "@/ui/comments";
 import { EditTxForm } from "./form";
 import { deleteTxAction } from "@/app/actions/transactions";
 
@@ -34,6 +35,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <form action={deleteTxAction} className="mt-6"><input type="hidden" name="id" value={tx.id} /><button className="btn btn-danger">Delete this entry</button></form>
         </>
       ) : <Notice tone="info">You can view this entry but not change it. Only people with edit access to the account can.</Notice>}
+      <Comments ctx={ctx} type="transaction" id={tx.id} />
     </>
   );
 }

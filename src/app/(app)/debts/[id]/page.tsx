@@ -13,6 +13,7 @@ import { Money, Notice, PageHeader } from "@/ui/bits";
 import { formatDay } from "@/ui/format";
 import { lengthLabel, monthName } from "@/ui/debt-bits";
 import { archiveDebtAction, deleteDebtAction } from "@/app/actions/debts";
+import { Comments } from "@/ui/comments";
 import { BalanceForm } from "./balance-form";
 
 export const metadata: Metadata = { title: "Loan or debt" };
@@ -56,6 +57,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <h2 id="hist" className="mb-3 text-xl font-bold">Balance history</h2>
         <ul className="divide-y divide-line">{hist.map((h) => <li key={h.id} className="flex justify-between gap-2 py-2"><span className="text-ink-soft">{day(h.date)}{h.member_name ? ` by ${h.member_name}` : ""}</span>{M(h.balance_minor, "font-bold")}</li>)}</ul>
       </section>
+      <Comments ctx={ctx} type="debt" id={id} />
+
       {d.canEdit && (
         <section className="mt-5 flex flex-wrap gap-3">
           <form action={archiveDebtAction}><input type="hidden" name="id" value={id} /><input type="hidden" name="archive" value={d.archived ? "0" : "1"} /><button className="btn btn-secondary">{d.archived ? "Restore" : "Archive (for example once repaid)"}</button></form>

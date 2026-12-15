@@ -1,31 +1,24 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon, type IconName } from "./icons";
+import { Icon } from "./icons";
+import { SECTIONS, ALL_ITEMS } from "./nav-items";
 
-const ITEMS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/dashboard", label: "Home", icon: "home" },
-  { href: "/transactions", label: "Activity", icon: "list" },
-  { href: "/accounts", label: "Accounts", icon: "bank" },
-  { href: "/bills", label: "Bills", icon: "calendar" },
-  { href: "/budgets", label: "Budgets", icon: "list" },
-  { href: "/goals", label: "Goals", icon: "sparkle" },
-  { href: "/debts", label: "Debts", icon: "bank" },
-  { href: "/forecast", label: "Forecast", icon: "clock" },
-  { href: "/household", label: "Household", icon: "users" },
-  { href: "/connections", label: "Connections", icon: "link" },
-  { href: "/privacy", label: "Privacy", icon: "shield" },
-];
 const active = (path: string, href: string) => path === href || path.startsWith(href + "/");
 
 export function SideNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="flex flex-col gap-1">
-      {ITEMS.map((i) => (
-        <Link key={i.href} href={i.href} className="side-link" aria-current={active(path, i.href) ? "page" : undefined}>
-          <Icon name={i.icon} />{i.label}
-        </Link>
+    <nav aria-label="Main" className="-mr-2 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-2">
+      {SECTIONS.map((s) => (
+        <div key={s.title} className="flex flex-col gap-1">
+          <p className="px-3 text-sm font-bold text-ink-soft">{s.title}</p>
+          {s.items.map((i) => (
+            <Link key={i.href} href={i.href} className="side-link" aria-current={active(path, i.href) ? "page" : undefined}>
+              <Icon name={i.icon} />{i.label}
+            </Link>
+          ))}
+        </div>
       ))}
     </nav>
   );
@@ -33,8 +26,10 @@ export function SideNav() {
 
 export function BottomNav() {
   const path = usePathname();
-  const left = ITEMS.slice(0, 2), right = ITEMS.slice(2, 4);
-  const L = (i: (typeof ITEMS)[number]) => (
+  const pick = (h: string) => ALL_ITEMS.find((i) => i.href === h)!;
+  const left = [pick("/dashboard"), pick("/transactions")];
+  const right = [pick("/bills"), { href: "/more", label: "More", icon: "more" as const }];
+  const L = (i: { href: string; label: string; icon: Parameters<typeof Icon>[0]["name"] }) => (
     <Link key={i.href} href={i.href} className="nav-link" aria-current={active(path, i.href) ? "page" : undefined}>
       <Icon name={i.icon} /><span>{i.label}</span>
     </Link>

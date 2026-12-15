@@ -18,6 +18,12 @@ const P: Record<string, string> = {
   logout: "M10 5H5v14h5M15 8l4 4-4 4M19 12H9",
   sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z",
   pencil: "M4 20l4-1 11-11-3-3L5 16l-1 4Z",
+  chart: "M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6",
+  book: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h10",
+  bell: "M6 17v-6a6 6 0 1 1 12 0v6l1.5 2h-15L6 17ZM10 21h4",
+  sliders: "M5 7h9M18 7h1M5 17h1M10 17h9M14 5v4M8 15v4",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  chat: "M5 5h14v10H10l-4 4v-4H5V5Z",
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1",
 };
 export type IconName = keyof typeof P;

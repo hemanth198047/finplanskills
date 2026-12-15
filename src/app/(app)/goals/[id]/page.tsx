@@ -12,6 +12,7 @@ import { Money, Notice, PageHeader } from "@/ui/bits";
 import { Bar, PACE, PacePill } from "@/ui/goal-bits";
 import { formatDay } from "@/ui/format";
 import { archiveGoalAction, deleteGoalAction, removeEntryAction } from "@/app/actions/goals";
+import { Comments } from "@/ui/comments";
 import { MoneyForm, NextRoundForm, TotalForm } from "./forms";
 
 export const metadata: Metadata = { title: "Goal" };
@@ -92,6 +93,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </ul>
         )}
       </section>
+
+      <Comments ctx={ctx} type="goal" id={id} />
 
       {g.canEdit && (
         <section className="mt-5 flex flex-wrap gap-3">

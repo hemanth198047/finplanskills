@@ -1,6 +1,7 @@
 import { db, newId, nowIso, tx } from "./db.ts";
 import { audit } from "./audit.ts";
 import { getAccount, NotFoundError, ForbiddenError } from "./accounts.ts";
+import { purgeComments } from "./comment-purge.ts";
 import { canManageHousehold, type Ctx } from "./context.ts";
 import { isValidISODate, todayIn } from "@/domain/dates";
 import { simulate, type DebtInput, type PlanResult, type Strategy } from "@/domain/debt";
@@ -106,6 +107,7 @@ export function deleteDebt(ctx: Ctx, id: string) {
   const cur = getDebt(ctx, id);
   if (!cur.canEdit) throw new ForbiddenError("You do not have permission to delete this.");
   db().prepare("DELETE FROM debts WHERE id=?").run(id);
+  purgeComments("debt", id);
   audit({ householdId: ctx.household.id, userId: ctx.userId, action: "debt.deleted", targetType: "debt", targetId: id });
 }
 

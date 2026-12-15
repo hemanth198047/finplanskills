@@ -1,3 +1,4 @@
+import { Comments } from "@/ui/comments";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -80,6 +81,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <p className="mt-3 text-sm text-ink-soft">Deleting removes the schedule and history. Payments you recorded stay in your activity.</p>
         </section>
       )}
+      <Comments ctx={ctx} type="bill" id={id} />
     </>
   );
 }

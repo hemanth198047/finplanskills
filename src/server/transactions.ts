@@ -1,4 +1,5 @@
 import { db, newId, nowIso, tx } from "./db.ts";
+import { purgeComments } from "./comment-purge.ts";
 import { audit } from "./audit.ts";
 import { listAccounts, getAccount, NotFoundError, ForbiddenError } from "./accounts.ts";
 import { atLeast } from "@/domain/visibility";
@@ -143,6 +144,7 @@ export function deleteTransaction(ctx: Ctx, id: string) {
     }
     d.prepare("DELETE FROM transactions WHERE transfer_group_id=?").run(r.transfer_group_id);
   } else d.prepare("DELETE FROM transactions WHERE id=?").run(id);
+  purgeComments("transaction", id);
 }
 
 export function duplicateWarnings(ctx: Ctx, c: { accountId: string; kind: TxKind; amountMinor: number; direction?: "in" | "out"; date: string; description: string }) {
