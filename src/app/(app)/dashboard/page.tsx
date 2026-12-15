@@ -10,6 +10,7 @@ import { dueSummary } from "@/server/bills";
 import { budgetMonth } from "@/server/budgets";
 import { buildForecast } from "@/server/forecast";
 import { listGoals } from "@/server/goals";
+import { debtSummary } from "@/server/debts";
 import { Bar, PACE } from "@/ui/goal-bits";
 import { StatusPill } from "@/ui/bill-bits";
 import { formatDay } from "@/ui/format";
@@ -35,6 +36,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const bm = budgetMonth(ctx, d.today.slice(0, 7), d.today);
   const fc = buildForecast(ctx, { days: 30 }, d.today);
   const goals = listGoals(ctx, {}, d.today).slice(0, 3);
+  const debts = debtSummary(ctx, d.today);
   const hasSimulated = listAccounts(ctx).some((a) => a.simulated);
   const outDiff = d.flow.out_minor - d.prevFlow.out_minor;
 
@@ -195,6 +197,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             })}</ul>
           )}
         </section>
+
+        {debts.count > 0 && (
+          <section className="card lg:col-span-2" aria-labelledby="debts-h">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="debts-h" className="text-2xl font-bold">Loans and debts</h2>
+              <Link href="/debts/plan" className="font-bold">Payoff plans</Link>
+            </div>
+            <p className="text-ink-soft">{m(debts.totalMinor, { className: "font-bold text-ink" })} still owed across {debts.count} {debts.count === 1 ? "loan or card" : "loans and cards"}, with {m(debts.monthlyMinor, { className: "font-bold text-ink" })} in regular payments each month.{debts.stale > 0 ? <> {debts.stale === 1 ? "One balance has" : `${debts.stale} balances have`} not been updated for over 45 days. <Link href="/debts" className="font-bold">Update</Link>.</> : null}</p>
+          </section>
+        )}
 
         <section className="card lg:col-span-2" aria-labelledby="recent">
           <div className="mb-2 flex items-center justify-between">
