@@ -8,6 +8,7 @@ import {
   applySettings, blankSettings, fingerprintKeys, guessSettings, parseDelimited,
   type Grid, type ImportSettings, type ParseResult,
 } from "@/domain/importer";
+import { pdfToGrid, PdfReadError } from "./pdf-grid.ts";
 import type { Ctx } from "./context.ts";
 
 export const MAX_BYTES = 5 * 1024 * 1024;
@@ -18,6 +19,7 @@ export class ImportError extends Error {}
 
 /** Turns an uploaded file into a grid of text cells, in memory. The file itself is never written anywhere. */
 export async function readGrid(filename: string, bytes: Uint8Array, currency: string): Promise<Grid> {
+  let grid: Grid;
   if (bytes.byteLength === 0) throw new ImportError("That file is empty.");
   if (bytes.byteLength > MAX_BYTES) throw new ImportError("That file is larger than 5 MB. Download a shorter date range and try again.");
   const lower = filename.toLowerCase();
@@ -25,14 +27,19 @@ export async function readGrid(filename: string, bytes: Uint8Array, currency: st
   const isZip = head[0] === 0x50 && head[1] === 0x4b;               // .xlsx is a zip container
   const isOle = head[0] === 0xd0 && head[1] === 0xcf;               // legacy .xls
   const isPdf = head.subarray(0, 4).toString() === "%PDF";
-  if (isPdf || lower.endsWith(".pdf")) throw new ImportError("PDF statements are not supported yet. In net banking, download the statement as Excel or CSV instead. PDF reading is planned, and it will always show you a preview first.");
+  if (isPdf || lower.endsWith(".pdf")) {
+    if (!isPdf) throw new ImportError("That file is named .pdf but is not a PDF.");
+    try { grid = (await pdfToGrid(bytes)).grid; } catch (e) { throw e instanceof PdfReadError ? new ImportError(e.message) : e; }
+    grid = grid.filter((r) => r.some((c) => c !== ""));
+    if (grid.length < 2) throw new ImportError("We could not find any rows in that PDF.");
+    return grid;
+  }
   if (isOle || lower.endsWith(".xls") && !isZip) {
     const text = Buffer.from(bytes).toString("utf8", 0, 2000);
     if (!isOle && /<table|<html/i.test(text)) throw new ImportError("This .xls file is really a web page saved with an Excel name. Open it in Excel or Numbers and save it as .xlsx or CSV, then upload that.");
     if (!isOle) { /* some banks name a CSV/TXT export .xls: fall through to text parsing */ }
     else throw new ImportError("Older .xls files are not supported yet. Open it in Excel, Numbers or Google Sheets, choose Save as .xlsx (or CSV), and upload that.");
   }
-  let grid: Grid;
   if (isZip) {
     const { default: readXlsx } = await import("read-excel-file/node");
     let sheets: { sheet: string; data: unknown[][] }[];
@@ -98,7 +105,7 @@ export interface Review {
   id: string; accountId: string; accountName: string; currency: string; filename: string; status: string;
   settings: ImportSettings; grid: Grid; parse: ParseResult; rows: ReviewRow[]; tooMany: boolean;
   accountBalanceMinor: number; counts: { new: number; already: number; maybe: number; problems: number };
-  importedCount: number;
+  importedCount: number; fromPdf: boolean;
 }
 
 export function getReview(ctx: Ctx, id: string): Review {
@@ -125,7 +132,7 @@ export function getReview(ctx: Ctx, id: string): Review {
   return {
     id: b.id, accountId: a.id, accountName: a.name, currency: a.currency, filename: b.filename, status: b.status, settings, grid, parse, rows,
     tooMany: parse.rows.length > MAX_ROWS, accountBalanceMinor: a.balance_minor,
-    counts: { new: c("new"), already: c("already_imported"), maybe: c("maybe_manual"), problems: c("problem") }, importedCount: b.imported_count,
+    counts: { new: c("new"), already: c("already_imported"), maybe: c("maybe_manual"), problems: c("problem") }, importedCount: b.imported_count, fromPdf: /\.pdf$/i.test(b.filename),
   };
 }
 
@@ -143,10 +150,11 @@ export function saveSettings(ctx: Ctx, id: string, s: ImportSettings) {
     .run(b.account_id, j, nowIso());
 }
 
-export interface CommitInput { include: Set<number>; categories: Map<number, string>; updateBalance: boolean }
+export interface CommitInput { include: Set<number>; categories: Map<number, string>; updateBalance: boolean; /** For a PDF: the person says they compared the rows with their statement. */ checkedAgainstStatement?: boolean }
 export function commitImport(ctx: Ctx, id: string, input: CommitInput) {
   const review = getReview(ctx, id);
   if (review.status !== "staged") throw new ImportError("This import was already saved or cancelled.");
+  if (review.fromPdf && !input.checkedAgainstStatement) throw new ImportError("Tick the box to confirm you compared these rows with your statement. Text read from a PDF can be wrong, so nothing is saved until you do.");
   const d = db();
   const validCats = new Set((d.prepare("SELECT id FROM categories WHERE household_id=?").all(ctx.household.id) as { id: string }[]).map((c) => c.id));
   const acct = getAccount(ctx, review.accountId, "edit");

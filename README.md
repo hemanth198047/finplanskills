@@ -38,7 +38,9 @@ Track money, plan together and make steady progress as a household. Built for fa
 
 **Link transfers:** *Activity, Link transfers* pairs money that left one account with the same amount arriving in another within three days (last 120 days, only accounts you can edit). You confirm each pair; nothing is linked automatically, ambiguous matches are never guessed, and linking changes how entries are counted, not any balance. Linked transfers can be unlinked from their detail page, and a pair can be marked "separate" so it is not suggested again.
 
-Not built yet (and not shown as if it were): real bank connections, email and phone notifications, PDF statement reading. See the roadmap in `docs/00-audit-and-plan.md`.
+**PDF statements:** *Import* now accepts a PDF. Hearth reads the text layer in memory (the file is never kept), uses the column headings to put each amount in the right column, joins wrapped narration lines, and drops repeated page headings. It then goes through the same review screen as CSV, with the running-balance check, and **will not save until you tick that you compared the rows with your statement**. It refuses password-locked PDFs (Hearth never asks for the password) and scans or photos (no text recognition). It was tested only on made-up statements in two layouts, not on real ICICI, SBI or Bank of Baroda PDFs, so check the first rows carefully and prefer Excel or CSV when the bank offers it.
+
+Not built yet (and not shown as if it were): real bank connections, email and phone notifications. See the roadmap in `docs/00-audit-and-plan.md`.
 
 ## Run it
 

@@ -43,7 +43,7 @@ export async function commitAction(fd: FormData) {
     if (k.startsWith("inc_")) include.add(Number(k.slice(4)));
     else if (k.startsWith("cat_") && String(v)) categories.set(Number(k.slice(4)), String(v));
   }
-  try { I.commitImport(ctx, id, { include, categories, updateBalance: s(fd, "updateBalance") === "1" }); }
+  try { I.commitImport(ctx, id, { include, categories, updateBalance: s(fd, "updateBalance") === "1", checkedAgainstStatement: s(fd, "checked") === "1" }); }
   catch { redirect(`/import/${id}?notice=failed`); }
   redirect(`/import/${id}/done`);
 }

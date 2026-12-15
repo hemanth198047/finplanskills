@@ -64,6 +64,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             {r.tooMany && <Notice tone="warn">This file has more than 2,000 rows. Only the first 2,000 are shown. Import the rest in a second, shorter file.</Notice>}
           </section>
 
+          {r.fromPdf && <div className="mb-5"><Notice tone="warn">This was read from a PDF. PDF layouts vary and text can land in the wrong column, so check the dates, amounts and signs below against your statement. The running-balance check above is your best signal.</Notice></div>}
           <form action={commitAction}>
             <input type="hidden" name="id" value={r.id} />
             <section className="card mb-5" aria-labelledby="rows">
@@ -105,6 +106,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               </section>
             )}
 
+            {r.fromPdf && (
+              <section className="card mb-5"><label className="flex items-start gap-3"><input type="checkbox" name="checked" value="1" required className="mt-1 size-5 accent-[var(--color-violet)]" />
+                <span><span className="font-extrabold">I compared these rows with my statement</span><span className="block text-ink-soft">Required for PDFs. You can undo the whole import afterwards.</span></span></label></section>
+            )}
             <div className="flex flex-wrap gap-3">
               <button className="btn btn-primary" disabled={usable.length === 0 && true}>Save the ticked transactions</button>
               <button formAction={cancelImportAction} className="btn btn-secondary" formNoValidate>Cancel and discard</button>

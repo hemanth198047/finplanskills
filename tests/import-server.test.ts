@@ -72,8 +72,23 @@ describe("statement import", () => {
     const r = S.i.getReview(ctx, id);
     expect(r.rows.map((x: any) => [x.date, x.amountMinor])).toEqual([["2026-12-01", -45000], ["2026-12-02", 5000000]]);
   });
-  it("gives clear messages for PDFs and legacy .xls files", async () => {
-    await expect(S.i.stageImport(ctx, acct, "s.pdf", enc("%PDF-1.4 ..."))).rejects.toThrow(/PDF/);
+  it("reads a PDF statement, needs the confirmation box, and rejects a fake or unreadable PDF", async () => {
+    const pdfAcct = S.a.createAccount(ctx, { name: "PDF", kind: "bank", currency: "INR", openingBalanceMinor: 5_000_000, openingDate: "2026-02-01" });
+    const id = await S.i.stageImport(ctx, pdfAcct, "march.pdf", new Uint8Array(fs.readFileSync("tests/fixtures/fictional-statement-A.pdf")));
+    const r = S.i.getReview(ctx, id);
+    expect(r.fromPdf).toBe(true); expect(r.rows).toHaveLength(44); expect(r.counts.problems).toBe(0); expect(r.parse.balanceCheck.mismatches).toBe(0);
+    const all = new Set(r.rows.map((x: any) => x.index));
+    expect(() => S.i.commitImport(ctx, id, { include: all, categories: new Map(), updateBalance: false })).toThrow(/compared/);
+    expect(S.t.listTransactions(ctx, { accountId: pdfAcct })).toHaveLength(0);
+    const res = S.i.commitImport(ctx, id, { include: all, categories: new Map(), updateBalance: false, checkedAgainstStatement: true });
+    expect(res.added).toBe(44);
+    // the same file again is recognised as already imported
+    const again = S.i.getReview(ctx, await S.i.stageImport(ctx, pdfAcct, "march-again.pdf", new Uint8Array(fs.readFileSync("tests/fixtures/fictional-statement-A.pdf"))));
+    expect(again.counts.already).toBe(44);
+    await expect(S.i.stageImport(ctx, pdfAcct, "fake.pdf", enc("%PDF-1.4 not really"))).rejects.toThrow(/could not open|damaged/i);
+    await expect(S.i.stageImport(ctx, pdfAcct, "x.pdf", enc("just text"))).rejects.toThrow(/not a PDF/);
+  });
+  it("gives clear messages for legacy .xls files", async () => {
     const ole = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]);
     await expect(S.i.stageImport(ctx, acct, "s.xls", ole)).rejects.toThrow(/\.xlsx/);
     await expect(S.i.stageImport(ctx, acct, "e.csv", enc(""))).rejects.toThrow(/empty/);
