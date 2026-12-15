@@ -8,6 +8,7 @@ const ITEMS: { href: string; label: string; icon: IconName }[] = [
   { href: "/transactions", label: "Activity", icon: "list" },
   { href: "/accounts", label: "Accounts", icon: "bank" },
   { href: "/household", label: "Household", icon: "users" },
+  { href: "/connections", label: "Connections", icon: "link" },
   { href: "/privacy", label: "Privacy", icon: "shield" },
 ];
 const active = (path: string, href: string) => path === href || path.startsWith(href + "/");

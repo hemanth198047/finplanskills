@@ -18,7 +18,9 @@ Track money, plan together and make steady progress as a household. Built for fa
 
 **Statement import (Phase 2):** upload CSV, text or Excel (.xlsx) files. Columns are detected and shown for you to confirm, the mapping is remembered per account, a running-balance check validates it, duplicates are skipped on re-upload, and every import can be undone. Files are never stored. PDF and legacy .xls are not supported yet.
 
-Not built yet (and not shown as if it were): bank connections, bills and reminders, budgets and forecasts, goals, debts and EMIs, reports, export and backup, net worth. See the roadmap in `docs/00-audit-and-plan.md`.
+**Connections (Phase 3):** the provider-independent layer is in place with a clearly labelled **simulated** sandbox provider only. You see and agree to a consent statement, choose a duration, and can stop at any time while keeping or deleting what was imported. Access keys are encrypted (AES-256-GCM, key from `TOKEN_ENCRYPTION_KEY`), never sent to the browser, and removed when you stop. Syncs are idempotent, keep your edits, replace pending items with posted ones, and show what the bank says next to what the app shows. Real providers (for example India's Account Aggregator) are listed as not available: they need a regulated partner and credentials this project does not have.
+
+Not built yet (and not shown as if it were): real bank connections, bills and reminders, budgets and forecasts, goals, debts and EMIs, reports, export and backup, net worth. See the roadmap in `docs/00-audit-and-plan.md`.
 
 ## Run it
 

@@ -5,6 +5,7 @@ import { buildDashboard, STALE_AFTER_DAYS } from "@/server/dashboard";
 import { resolvePeriod, first, type SP } from "@/server/period";
 import { NOTICES } from "@/server/forms";
 import { Money, Notice, ProvenanceBadge, EmptyState } from "@/ui/bits";
+import { listAccounts } from "@/server/accounts";
 import { Icon } from "@/ui/icons";
 import { InOutBars, CategoryBars, DailyColumns } from "@/ui/charts";
 import { PeriodNav } from "@/ui/period-nav";
@@ -23,6 +24,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const notice = NOTICES[first(sp.notice) ?? ""];
   const firstName = ctx.userName.split(" ")[0];
   const m = (minor: number, extra = {}) => <Money minor={minor} currency={currency} locale={locale} {...extra} />;
+  const hasSimulated = listAccounts(ctx).some((a) => a.simulated);
   const outDiff = d.flow.out_minor - d.prevFlow.out_minor;
 
   if (!d.has_accounts) {
@@ -54,6 +56,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </p>
       </section>
 
+      {hasSimulated && <div className="mt-4"><Notice tone="info">Some accounts here hold simulated data from a practice connection. Those numbers are made up and are included in these totals.</Notice></div>}
       {d.mixed_currency && <div className="mt-4"><Notice tone="info">Some accounts use another currency. Totals here include only {currency} accounts, so different currencies are never added together.</Notice></div>}
 
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">

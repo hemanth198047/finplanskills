@@ -27,6 +27,10 @@ export const NOTICES: Record<string, { tone: "success" | "info" | "warn" | "erro
   settings: { tone: "success", text: "Household settings saved." },
   mapped: { tone: "info", text: "Columns updated. Check the preview below." },
   undone: { tone: "info", text: "Import undone. Those transactions were removed." },
+  connected: { tone: "success", text: "Connected. The first sync is done." },
+  synced: { tone: "success", text: "Refreshed." },
+  stopped: { tone: "info", text: "Sharing stopped. The connection can no longer fetch anything." },
+  stopped_deleted: { tone: "info", text: "Sharing stopped and the imported data was deleted." },
   failed: { tone: "error", text: "That did not work. Nothing was changed. Please try again." },
   forbidden: { tone: "error", text: "You do not have permission to do that." },
 };

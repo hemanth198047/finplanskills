@@ -5,6 +5,7 @@ import { listAccounts } from "@/server/accounts";
 import { NOTICES, } from "@/server/forms";
 import { first, type SP } from "@/server/period";
 import { EmptyState, Money, Notice, PageHeader, ProvenanceBadge } from "@/ui/bits";
+import { SimulatedBadge } from "@/ui/simulated";
 import { Icon } from "@/ui/icons";
 import { relativeDays } from "@/ui/format";
 import { daysBetween, todayIn } from "@/domain/dates";
@@ -36,7 +37,8 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-lagoon-wash text-lagoon-deep"><Icon name={LIABILITY_KINDS.includes(a.kind) ? "alert" : "bank"} /></span>
             <span className="min-w-0">
               <span className="block truncate font-extrabold text-ink">{a.name}</span>
-              <span className="block text-sm text-ink-soft">{KIND_LABEL[a.kind]} · {a.level === "owner" ? VISIBILITY_LABEL[a.visibility].title : `${a.owner_name}'s, you can ${a.level === "edit" ? "edit" : "view"}`} · confirmed {relativeDays(ago)}</span>
+              <span className="block text-sm text-ink-soft">{KIND_LABEL[a.kind]} · {a.level === "owner" ? VISIBILITY_LABEL[a.visibility].title : `${a.owner_name}'s, you can ${a.level === "edit" ? "edit" : "view"}`} · {a.connection_id ? "from a connection" : `confirmed ${relativeDays(ago)}`}</span>
+              {a.simulated ? <span className="mt-1 block"><SimulatedBadge /></span> : null}
             </span>
           </span>
           <Money minor={a.balance_minor} currency={a.currency} locale={locale} className="shrink-0 font-display text-xl font-bold" />
@@ -49,7 +51,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
     <>
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
       <PageHeader title="Accounts" subtitle="Bank accounts, wallets and cards. You choose who sees each one."
-        action={<span className="flex flex-wrap gap-2"><Link href="/import" className="btn btn-secondary">Import a statement</Link><Link href="/accounts/new" className="btn btn-primary"><Icon name="plus" size={20} />Add account</Link></span>} />
+        action={<span className="flex flex-wrap gap-2"><Link href="/connections" className="btn btn-secondary">Connections</Link><Link href="/import" className="btn btn-secondary">Import a statement</Link><Link href="/accounts/new" className="btn btn-primary"><Icon name="plus" size={20} />Add account</Link></span>} />
       {active.length === 0 ? (
         <EmptyState title="No accounts yet" icon="bank" action={<Link href="/accounts/new" className="btn btn-primary">Add your first account</Link>}>
           Start with the account you use most. You only need its name and today&apos;s balance.
@@ -66,7 +68,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
           )}
         </div>
       )}
-      <p className="mt-5 flex flex-wrap items-center gap-2 text-sm text-ink-soft"><ProvenanceBadge kind="user_entered" /> Bank connections are not available yet. Accounts are tracked by hand or from statement files you upload.</p>
+      <p className="mt-5 flex flex-wrap items-center gap-2 text-sm text-ink-soft"><ProvenanceBadge kind="user_entered" /> Accounts are tracked by hand, from statement files you upload, or from a connection you set up. Real bank connections are not available yet. Only a practice connection with made-up data is.</p>
       {archived.length > 0 && (
         <section className="card mt-5" aria-labelledby="arch">
           <h2 id="arch" className="mb-2 text-xl font-bold">Archived</h2>

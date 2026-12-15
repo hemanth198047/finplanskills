@@ -10,6 +10,7 @@ import { listMembers } from "@/server/households";
 import { NOTICES } from "@/server/forms";
 import { first, type SP } from "@/server/period";
 import { Money, Notice, PageHeader, ProvenanceBadge } from "@/ui/bits";
+import { SimulatedBadge } from "@/ui/simulated";
 import { daysBetween, todayIn } from "@/domain/dates";
 import { relativeDays, formatDay } from "@/ui/format";
 import { KIND_LABEL, VISIBILITY_LABEL } from "@/domain/types";
@@ -44,7 +45,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
       <section className="sunrise mb-5" aria-labelledby="bal">
         <h2 id="bal" className="text-lg font-bold text-white/85">{a.kind === "card" || a.kind === "loan" ? "You owe" : "Balance"}</h2>
         <p className="font-display text-5xl font-extrabold text-sun tnum"><Money minor={a.kind === "card" || a.kind === "loan" ? Math.abs(a.balance_minor) : a.balance_minor} currency={a.currency} locale={locale} /></p>
-        <p className="mt-2 flex flex-wrap items-center gap-2 text-white/85"><ProvenanceBadge kind="user_entered" /> confirmed by a person {relativeDays(ago)}</p>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-white/85">{a.connection_id || a.source === "imported" && a.simulated ? <><ProvenanceBadge kind="imported" label="From a connection" /> as reported at the last refresh</> : <><ProvenanceBadge kind="user_entered" /> confirmed by a person {relativeDays(ago)}</>}{a.simulated ? <SimulatedBadge /> : null}</p>
       </section>
 
       {canEdit && <section className="card mb-5" aria-labelledby="upd"><h2 id="upd" className="mb-1 text-2xl font-bold">Does this balance match reality?</h2>

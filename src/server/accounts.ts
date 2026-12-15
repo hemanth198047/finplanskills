@@ -11,7 +11,7 @@ export class ForbiddenError extends Error {}
 interface AccountRow {
   id: string; household_id: string; owner_member_id: string; name: string; kind: AccountKind; currency: string;
   opening_balance_minor: number; opening_date: string; visibility: Visibility; source: "user_entered" | "imported";
-  connection_id: string | null; balance_confirmed_at: string | null; archived: number; created_at: string;
+  connection_id: string | null; simulated: number; balance_confirmed_at: string | null; archived: number; created_at: string;
   txn_sum: number; owner_name: string;
 }
 export interface AccountView extends Omit<AccountRow, "txn_sum"> {
