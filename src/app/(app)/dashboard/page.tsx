@@ -9,6 +9,8 @@ import { listAccounts } from "@/server/accounts";
 import { dueSummary } from "@/server/bills";
 import { budgetMonth } from "@/server/budgets";
 import { buildForecast } from "@/server/forecast";
+import { listGoals } from "@/server/goals";
+import { Bar, PACE } from "@/ui/goal-bits";
 import { StatusPill } from "@/ui/bill-bits";
 import { formatDay } from "@/ui/format";
 import { Icon } from "@/ui/icons";
@@ -32,6 +34,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const due = dueSummary(ctx, 14);
   const bm = budgetMonth(ctx, d.today.slice(0, 7), d.today);
   const fc = buildForecast(ctx, { days: 30 }, d.today);
+  const goals = listGoals(ctx, {}, d.today).slice(0, 3);
   const hasSimulated = listAccounts(ctx).some((a) => a.simulated);
   const outDiff = d.flow.out_minor - d.prevFlow.out_minor;
 
@@ -172,7 +175,25 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <span className="flex items-center gap-3">{m(o.amountMinor, { className: "font-bold" })}<StatusPill status={o.status} /></span>
               </Link></li>))}</ul>
           )}
-          <p className="mt-2 text-sm text-ink-soft">Savings goals are not built yet, so they are not shown.</p>
+        </section>
+
+        <section className="card lg:col-span-2" aria-labelledby="goals-h">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="goals-h" className="text-2xl font-bold">Goals</h2>
+            <Link href="/goals" className="font-bold">{goals.length ? "All goals" : "Add a goal"}</Link>
+          </div>
+          {goals.length === 0 ? <p className="text-ink-soft">Saving for something? Add a goal and we will work out what to set aside each month.</p> : (
+            <ul className="space-y-3">{goals.map((g) => {
+              const pct = g.kind === "emergency" ? (g.coverage?.targetMinor ? Math.floor((g.saved_minor / g.coverage.targetMinor) * 100) : 0) : g.progress?.percent ?? 0;
+              return (
+                <li key={g.id}><Link href={`/goals/${g.id}`} className="block rounded-2xl p-2 no-underline hover:bg-paper">
+                  <span className="flex flex-wrap justify-between gap-2"><span className="font-extrabold text-ink">{g.name}</span>
+                    <span className="text-sm text-ink-soft">{g.kind === "emergency" ? (g.coverage?.months != null ? `${g.coverage.months} of ${g.coverage.targetMonths} months` : "Needs a spending figure") : g.progress ? PACE[g.progress.state].label : ""}</span></span>
+                  <span className="my-1.5 block"><Bar percent={pct} label={`${g.name}: ${pct}%`} cls={g.progress ? PACE[g.progress.state].bar : "bg-lagoon"} /></span>
+                  <span className="text-sm text-ink-soft">{m(g.saved_minor, { className: "font-bold text-ink" })} set aside</span>
+                </Link></li>);
+            })}</ul>
+          )}
         </section>
 
         <section className="card lg:col-span-2" aria-labelledby="recent">

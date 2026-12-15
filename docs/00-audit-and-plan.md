@@ -117,7 +117,7 @@ Sources are linked in `docs/01-provider-research.md`. Summary:
 | **3** | Statement import (CSV/OFX/QIF) with review screen; PDF only with explicit preview and confirmation |
 | **4** | Bills, recurring items, calendar, reminders, match-confirmation |
 | **5** | Budgets (period, rollover, thresholds) and cash-flow forecast with shortfall explanations |
-| **6** | Goals and sinking funds, emergency-fund coverage |
+| **6** | Goals and sinking funds, emergency-fund coverage (**done**) |
 | **7** | Debts / EMIs, payoff comparisons (avalanche vs snowball) with stated assumptions |
 | **8** | Comments, monthly household review, explainable suggestions with evidence and dismissal |
 | **9** | Reports, alerts, export/backup/account deletion, net worth and independence scenarios (ranges, never one date) |

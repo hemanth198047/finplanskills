@@ -40,6 +40,13 @@ export const NOTICES: Record<string, { tone: "success" | "info" | "warn" | "erro
   bill_skipped: { tone: "info", text: "Skipped this one." },
   bill_reopened: { tone: "info", text: "Re-opened. Any payment you recorded is still in your activity." },
   budgets_saved: { tone: "success", text: "Budgets saved." },
+  goal_added: { tone: "success", text: "Goal added." },
+  goal_saved: { tone: "success", text: "Goal updated." },
+  goal_money: { tone: "success", text: "Saved." },
+  goal_archived: { tone: "info", text: "Archived. You can restore it from the Goals page." },
+  goal_restored: { tone: "success", text: "Restored." },
+  goal_deleted: { tone: "info", text: "Goal deleted." },
+  goal_round: { tone: "success", text: "Next round started." },
   failed: { tone: "error", text: "That did not work. Nothing was changed. Please try again." },
   forbidden: { tone: "error", text: "You do not have permission to do that." },
 };
