@@ -1,0 +1,48 @@
+name: Build Android app
+
+# Builds the Hearth phone app as an APK you can install on an Android phone.
+# Run it from the Actions tab ("Run workflow"), or it runs when files in mobile/ change on main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - name: Check the app's code and logic
+        run: |
+          npx tsc --noEmit
+          npx vitest run
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+        env: { CI: "1" }
+      - name: Build the APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Name the file
+        run: cp android/app/build/outputs/apk/release/app-release.apk hearth.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: hearth-android-apk, path: mobile/hearth.apk, retention-days: 30 }
+      - name: Publish it as the latest release
+        working-directory: mobile
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest hearth.apk --prerelease --title "Hearth for Android (latest build)" \
+            --notes "Install on an Android phone: download hearth.apk, open it, and allow installs from this source if asked. Built from commit ${GITHUB_SHA::7}."

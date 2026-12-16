@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Hearth",
+    "slug": "hearth-household-money",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f6f4ff",
+    "splash": { "image": "./assets/splash-icon.png", "resizeMode": "contain", "backgroundColor": "#f6f4ff" },
+    "android": {
+      "package": "app.hearth.household",
+      "versionCode": 1,
+      "adaptiveIcon": { "backgroundColor": "#ffc93c", "foregroundImage": "./assets/android-icon-foreground.png", "backgroundImage": "./assets/android-icon-background.png", "monochromeImage": "./assets/android-icon-monochrome.png" },
+      "permissions": [],
+      "predictiveBackGestureEnabled": false
+    },
+    "ios": { "supportsTablet": false, "bundleIdentifier": "app.hearth.household" },
+    "plugins": [
+      "expo-secure-store",
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+    ]
+  }
+}

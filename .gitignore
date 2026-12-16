@@ -32,3 +32,10 @@ data/
 *.db-*
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# phone app
+mobile/.expo/
+mobile/android/
+mobile/ios/
+mobile/dist/
+mobile/*.apk
