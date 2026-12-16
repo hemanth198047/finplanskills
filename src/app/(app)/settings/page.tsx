@@ -39,6 +39,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         <div className="flex flex-wrap gap-3"><a href="/settings/export.json" className="btn btn-primary" download>Everything (JSON)</a><a href="/settings/transactions.csv" className="btn btn-secondary" download>Transactions (CSV, opens in Excel)</a></div>
         <p className="mt-3 text-sm text-ink-soft">The JSON file is a complete backup of your view. There is no one-click restore yet.</p>
       </section>
+      <section className="card mt-5" aria-labelledby="dev"><h2 id="dev" className="mb-1 text-xl font-bold">Phone app</h2><p className="text-ink-soft">See the phones signed in to your account and sign any of them out.</p><p className="mt-2"><a className="btn btn-secondary btn-small" href="/devices">Manage phones</a></p></section>
       {log && (
         <section className="card mt-5" aria-labelledby="log"><h2 id="log" className="mb-1 text-xl font-bold">Activity log</h2>
           <p className="mb-2 text-sm text-ink-soft">Important events in this household, newest first. It records what happened and when, never amounts or details.</p>
